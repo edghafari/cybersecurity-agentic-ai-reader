@@ -1,0 +1,11 @@
+{
+  "name": "cybersecurity-agentic-ai-reader",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Principles of Cybersecurity in the Age of Agentic AI — Interactive Graduate Textbook Reader with Enhanced Figures & PDF Creation/Download (Dr. Edward H. Ghafari)",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "python3 -m http.server 4173 --directory dist"
+  }
+}
