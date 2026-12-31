@@ -10,6 +10,42 @@ const DIST = path.join(ROOT, 'dist');
 
 const PDF_FILENAME = 'Principles_of_Cybersecurity_Agentic_AI_2026.pdf';
 const COVER_FILENAME = 'cover.jpg';
+const VIDEO_COVER_FILENAME = 'cyber-ai-video-cover.jpg';
+const YOUTUBE_PLAYLIST_ID = 'PLCn46866c32s';
+const YOUTUBE_PLAYLIST_URL = `https://www.youtube.com/playlist?list=${YOUTUBE_PLAYLIST_ID}`;
+
+const CHAPTER_VIDEOS = {
+  ch01: { id: 'WonhWan23R4', index: 26, duration: '4:42', title: 'The Risk Triad and the Agentic Shift' },
+  ch02: { id: 'RKlbN-cuMco', index: 25, duration: '8:18', title: 'The Architecture of Trust: Adapting Formal Security Models' },
+  ch03: { id: 'tqip43Xa66w', index: 29, duration: '8:01', title: 'Securing the Agentic Architecture: Trust Boundaries' },
+  ch04: { id: 'AomVpHmDYhU', index: 20, duration: '5:22', title: 'The Accountability Chain: Governing AI and Human Risk' },
+  ch05: { id: '2KYCO8UOAQo', index: 16, duration: '4:35', title: 'The Anatomy of a Perfect Deepfake Attack' },
+  ch06: { id: 'hSCHFd9knU0', index: 28, duration: '7:52', title: 'Architecting the 2026 Cryptographic Stack' },
+  ch07: { id: 'Dxf23FQ7VHE', index: 21, duration: '7:24', title: 'The Implementation Gap: Why Unbroken Ciphers Fail' },
+  ch08: { id: 'Ww2GpjEKM4M', index: 27, duration: '7:35', title: 'The Architecture of Machine Trust: PKI and the Agentic Horizon' },
+  ch09: { id: '5M6iwcTLPfk', index: 18, duration: '5:25', title: 'Architecting Identity: From Human SSO to Agentic AI' },
+  ch10: { id: 'Nnv0JY73j8E', index: 23, duration: '8:45', title: 'Architecture of Denial: The Physics of AI Security' },
+  ch11: { id: 'uA6DwJz7XCg', index: 30, duration: '7:08', title: 'Architecting the Zero Trust Agentic Network' },
+  ch12: { id: '9D5CdWyLYGY', index: 19, duration: '4:45', title: 'The Blast Radius' },
+  ch13: { id: 'IwpdrwLt9q4', index: 22, duration: '4:43', title: 'The Anatomy of a Side Door Hack' },
+  ch14: { id: 'POKDI2jQ9RA', index: 24, duration: '5:52', title: 'Correcting the Professional Misconception: Why Containers Fail' },
+  ch15: { id: '5HZP-D_zgOU', index: 17, duration: '9:17', title: 'Architecture of Trust: From Silicon to AI Agents' },
+  ch16: { id: 'vhTg53zL3aM', index: 1, duration: '4:31', title: 'The Anatomy of an Intrusion' },
+  ch17: { id: '9BxcGdboDyU', index: 9, duration: '4:54', title: 'The Spatial Collapse' },
+  ch18: { id: 'O6isP9cLx8g', index: 8, duration: '8:14', title: 'Architecting the Provenance Imperative' },
+  ch19: { id: '7-m-N4j5raY', index: 11, duration: '7:51', title: 'The Calculus of Containment: Vulnerability in the Agentic Age' },
+  ch20: { id: 'oOyHmrE4nuQ', index: 5, duration: '6:23', title: 'Bounding the Blast Radius: The Architecture of Agentic Security' },
+  ch21: { id: 'vfcwAa_Tx3U', index: 2, duration: '8:13', title: 'Architecting the Agentic SOC' },
+  ch22: { id: '2EdmMsb93RY', index: 13, duration: '6:41', title: 'The Mathematics of Alert Fatigue' },
+  ch23: { id: 'eYL0ZU0XhCA', index: 6, duration: '8:20', title: 'Governing the Agentic SOC' },
+  ch24: { id: 'uBojzC_Nwf4', index: 4, duration: '6:30', title: 'Why "Pulling the Plug" No Longer Stops a Hack' },
+  ch25: { id: '6x04wFZW0TE', index: 12, duration: '5:51', title: 'Preserving the Ephemeral: Digital Forensics in the Age of Agentic AI' },
+  ch26: { id: 'X_5r0G6SwGg', index: 7, duration: '3:51', title: 'The Anatomy of a Global Outage: Architecting True Resilience' },
+  ch27: { id: '7MiQmfCNHaQ', index: 10, duration: '7:35', title: 'Architecting Resilience: The Bow Tie Model' },
+  ch28: { id: 'vX1MJ9QSuf8', index: 3, duration: '4:40', title: 'The Triangle of Governance: Law, Regulation, and Ethics' },
+  ch29: { id: '0FBHj2C3p_k', index: 15, duration: '6:31', title: 'Architecting Privacy: From Legal Mandates to Cryptographic Limits' },
+  ch30: { id: '1vJmidA_jGc', index: 14, duration: '4:17', title: 'How to Govern Software That Refuses to Sit Still' },
+};
 
 function escapeHtml(str) {
   return String(str ?? '')
@@ -33,7 +69,7 @@ function fileHash(p) {
   return crypto.createHash('md5').update(fs.readFileSync(p)).digest('hex').slice(0, 8);
 }
 
-function renderBlocks(blocks, imgPrefix) {
+function renderBlocks(blocks, imgPrefix, { isPrint = false } = {}) {
   return blocks
     .map((b) => {
       if (b.type === 'h2') return `<h2 id="${escapeHtml(b.id)}">${escapeHtml(b.text)}</h2>`;
@@ -41,8 +77,9 @@ function renderBlocks(blocks, imgPrefix) {
       if (b.type === 'p') return `<p>${b.html}</p>`;
       if (b.type === 'code') return `<pre class="chapter-code-block"><code>${b.html}</code></pre>`;
       if (b.type === 'figure') {
+        const lazyAttr = isPrint ? '' : ' loading="lazy"';
         return `<figure class="reader-figure">
-  <img src="${imgPrefix}${escapeHtml(b.src)}" alt="${escapeHtml(b.caption || 'Book figure')}" loading="lazy">
+  <img src="${imgPrefix}${escapeHtml(b.src)}" alt="${escapeHtml(b.caption || 'Book figure')}"${lazyAttr}>
   ${b.caption ? `<figcaption>${escapeHtml(b.caption)}</figcaption>` : ''}
 </figure>`;
       }
@@ -327,11 +364,15 @@ function buildHomePage(book, assetHashes) {
     .map((c) => {
       const pt = book.parts.find((p) => p.id === c.partId);
       const partLbl = pt ? `Part ${pt.num}` : 'Reference';
+      const video = CHAPTER_VIDEOS[c.slug];
+      const videoLinkHtml = video
+        ? `<br><a class="toc-video-link" href="./chapters/${c.slug}.html#chapter-video" title="Watch Chapter ${c.chapNum} video: ${escapeHtml(video.title)}">▶ ${escapeHtml(video.duration)} video</a>`
+        : '';
       return `<tr>
         <td><strong>${escapeHtml(c.label)}</strong></td>
         <td><a class="toc-chapter-link" href="./chapters/${c.slug}.html">${escapeHtml(c.title)}</a></td>
         <td style="white-space:nowrap">${escapeHtml(partLbl)}</td>
-        <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.8rem">${c.readingMinutes} min · ${c.figureCount} fig</td>
+        <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.8rem">${c.readingMinutes} min · ${c.figureCount} fig${videoLinkHtml}</td>
       </tr>`;
     })
     .join('\n');
@@ -343,9 +384,10 @@ function buildHomePage(book, assetHashes) {
       <div class="book-hero-kicker">Graduate Textbook · Revised Edition · December 2026</div>
       <h1 class="book-hero-title">${escapeHtml(book.title)}</h1>
       <p class="book-hero-author">${escapeHtml(book.author)}</p>
-      <p class="book-hero-desc">${escapeHtml(book.subtitle)}. Complete 30-chapter interactive edition featuring 69 modern isometric infographics, 14 mathematically exact charts, full-text search, and both one-click full PDF download and custom chapter PDF creation.</p>
+      <p class="book-hero-desc">${escapeHtml(book.subtitle)}. Complete 30-chapter interactive edition featuring 30 chapter video overviews, 69 modern isometric infographics, 14 mathematically exact charts, full-text search, and both one-click full PDF download and custom chapter PDF creation.</p>
       <div class="hero-actions">
         <a class="btn-primary" href="./chapters/ch01.html">Start Reading Chapter 1 →</a>
+        <a class="btn-ghost-light" href="${YOUTUBE_PLAYLIST_URL}" target="_blank" rel="noopener noreferrer">▶ Video Playlist (30)</a>
         <a class="btn-ghost-light" href="./assets/${PDF_FILENAME}" download>↓ Download Full Book PDF</a>
         <a class="btn-ghost-light" href="./pdf-builder.html">⎙ Create Custom PDF</a>
         <button type="button" class="btn-ghost-light" data-open-search>⌕ Search Book (⌘K)</button>
@@ -355,10 +397,10 @@ function buildHomePage(book, assetHashes) {
 
   <section class="home-stats-strip" aria-label="Book statistics">
     <div class="stat-tile"><div class="stat-tile-num">30 + App.</div><div class="stat-tile-label">Chapters &amp; Appendices A–D</div></div>
+    <div class="stat-tile"><div class="stat-tile-num">30 Videos</div><div class="stat-tile-label">Chapter Video Overviews</div></div>
     <div class="stat-tile"><div class="stat-tile-num">7 Parts</div><div class="stat-tile-label">Foundations to AI Assurance</div></div>
     <div class="stat-tile"><div class="stat-tile-num">${totalSecs}</div><div class="stat-tile-label">Numbered Sections</div></div>
     <div class="stat-tile"><div class="stat-tile-num">${totalFigs}</div><div class="stat-tile-label">Zoomable Figures</div></div>
-    <div class="stat-tile"><div class="stat-tile-num">69</div><div class="stat-tile-label">Nano Banana Infographics</div></div>
     <div class="stat-tile"><div class="stat-tile-num">${Math.round(totalWords / 1000)}K</div><div class="stat-tile-label">Words of Graduate Text</div></div>
   </section>
 
@@ -380,7 +422,7 @@ function buildHomePage(book, assetHashes) {
 
   return buildShell({
     title: `${book.title} — Interactive Graduate Reader`,
-    description: `${book.title} by ${book.author} — 30 chapters, 83 figures, full PDF download and custom PDF creation.`,
+    description: `${book.title} by ${book.author} — 30 chapters, 30 chapter video overviews, 83 figures, full PDF download and custom PDF creation.`,
     rootPrefix: './',
     bodyAttrs: 'data-chapter="home" data-chapter-title="Book Overview"',
     shellClass: 'is-home',
@@ -392,16 +434,57 @@ function buildHomePage(book, assetHashes) {
   });
 }
 
+function buildChapterVideoCard(ch, video) {
+  if (!video) return '';
+  const watchUrl = `https://www.youtube.com/watch?v=${video.id}&list=${YOUTUBE_PLAYLIST_ID}&index=${video.index}`;
+  const fullTitle = `Chapter ${ch.chapNum}: ${video.title}`;
+  return `<section class="chapter-video-card no-print" id="chapter-video" aria-labelledby="chapter-video-title-${ch.slug}">
+  <div class="chapter-video-header">
+    <div class="chapter-video-header-main">
+      <span class="chapter-video-badge">Chapter Video</span>
+      <span class="chapter-video-title" id="chapter-video-title-${ch.slug}">${escapeHtml(video.title)}</span>
+      <span class="chapter-video-duration">${escapeHtml(video.duration)}</span>
+    </div>
+    <div class="chapter-video-header-actions">
+      <a class="chapter-video-ext" href="${escapeHtml(watchUrl)}" target="_blank" rel="noopener noreferrer" aria-label="YouTube — Open ${escapeHtml(fullTitle)} in a new tab" title="Open in YouTube">YouTube ↗</a>
+      <button type="button" class="chapter-video-toggle" data-video-toggle aria-expanded="true" aria-controls="chapter-video-body-${ch.slug}">Hide</button>
+    </div>
+  </div>
+  <div class="chapter-video-body" id="chapter-video-body-${ch.slug}">
+    <div class="chapter-video-stage" data-video-embed data-video-id="${video.id}" data-video-list="${YOUTUBE_PLAYLIST_ID}" data-video-title="${escapeHtml(fullTitle)}">
+      <button type="button" class="chapter-video-poster" data-video-play aria-label="Play ${escapeHtml(fullTitle)} (${escapeHtml(video.duration)})">
+        <img class="chapter-video-cover" src="../assets/${VIDEO_COVER_FILENAME}" width="1344" height="756" alt="">
+        <span class="chapter-video-scrim" aria-hidden="true"></span>
+        <span class="chapter-video-play-btn" aria-hidden="true">
+          <span class="chapter-video-play-circle">▶</span>
+          <span class="chapter-video-play-meta">
+            <span class="chapter-video-play-label">Play Chapter ${ch.chapNum} Video</span>
+            <span class="chapter-video-play-sub">${escapeHtml(video.duration)} · Embedded Player</span>
+          </span>
+        </span>
+      </button>
+    </div>
+  </div>
+</section>`;
+}
+
 function buildChapterPage(book, ch, index, assetHashes) {
   const prev = index > 0 ? book.chapters[index - 1] : null;
   const next = index < book.chapters.length - 1 ? book.chapters[index + 1] : null;
   const pt = book.parts.find((p) => p.id === ch.partId);
   const kicker = pt ? `Part ${pt.num} · ${pt.title} · ${ch.label}` : ch.label;
+  const video = CHAPTER_VIDEOS[ch.slug] || null;
 
-  const tocLinks = ch.sections
-    .filter((s) => s.level === 2)
-    .map((s) => `<li><a class="toc-link" href="#${escapeHtml(s.id)}">${escapeHtml(s.title)}</a></li>`)
-    .join('\n');
+  const tocVideoItem = video
+    ? `<li><a class="toc-link toc-link-video" href="#chapter-video">▶ Chapter Video (${escapeHtml(video.duration)})</a></li>\n`
+    : '';
+
+  const tocLinks =
+    tocVideoItem +
+    ch.sections
+      .filter((s) => s.level === 2)
+      .map((s) => `<li><a class="toc-link" href="#${escapeHtml(s.id)}">${escapeHtml(s.title)}</a></li>`)
+      .join('\n');
 
   const tocHtml = tocLinks
     ? `<aside class="toc-rail" aria-label="On this page">
@@ -411,6 +494,10 @@ function buildChapterPage(book, ch, index, assetHashes) {
     : '';
 
   const bodyHtml = renderBlocks(ch.blocks, '../assets/figures/');
+  const videoCardHtml = buildChapterVideoCard(ch, video);
+  const printVideoHtml = video
+    ? `<div class="print-only-video-link"><strong>▶ Chapter ${ch.chapNum} Video (${escapeHtml(video.duration)}):</strong> ${escapeHtml(video.title)} — <a href="${escapeHtml(`https://www.youtube.com/watch?v=${video.id}&list=${YOUTUBE_PLAYLIST_ID}&index=${video.index}`)}">https://youtu.be/${escapeHtml(video.id)}</a></div>`
+    : '';
 
   const pagerHtml = `<nav class="chapter-pager" aria-label="Chapter navigation">
     ${prev ? `<a class="pager-card" href="./${prev.slug}.html"><span class="pager-dir">← Previous</span><span class="pager-title">${escapeHtml(prev.label)}: ${escapeHtml(prev.title)}</span></a>` : '<span></span>'}
@@ -435,6 +522,8 @@ function buildChapterPage(book, ch, index, assetHashes) {
         <a class="icon-btn" href="../assets/${PDF_FILENAME}" download>↓ Full Book PDF</a>
       </div>
     </header>
+    ${videoCardHtml}
+    ${printVideoHtml}
     <div class="reader-body">${bodyHtml}</div>
     ${pagerHtml}
   </article>`;
@@ -487,7 +576,7 @@ function buildPdfBuilderPage(book, assetHashes) {
     <div class="home-section-head">
       <h1 class="home-section-title" style="font-size:1.8rem">Create &amp; Download Custom PDF</h1>
     </div>
-    <p style="color:var(--ink-secondary);max-width:72ch;margin-bottom:18px">Download the pre-built complete textbook PDF in one click, or select any combination of Parts and Chapters below to generate a clean, print-ready custom PDF directly in your browser (choose <strong>Save as PDF</strong> in the print dialog).</p>
+    <p style="color:var(--ink-secondary);max-width:72ch;margin-bottom:18px">Download the pre-built complete textbook PDF (with Cover Page, clickable YouTube links for all 30 chapter videos, and all 83 figures) in one click, or select any combination of Parts and Chapters below to generate a clean, print-ready custom PDF directly in your browser (choose <strong>Save as PDF</strong> in the print dialog).</p>
 
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px" class="no-print">
       <a class="btn-primary" href="./assets/${PDF_FILENAME}" download>↓ Download Pre-Built Full Book PDF</a>
@@ -570,17 +659,39 @@ function buildPdfBuilderPage(book, assetHashes) {
 
 function buildPrintBookHtml(book) {
   const tocItems = book.chapters
-    .map((c) => `<li data-toc-slug="${c.slug}"><span>${escapeHtml(c.label)}</span> — ${escapeHtml(c.title)}</li>`)
+    .map((c) => {
+      const video = CHAPTER_VIDEOS[c.slug];
+      const videoLink = video
+        ? ` <a class="print-toc-video" href="${escapeHtml(`https://www.youtube.com/watch?v=${video.id}&list=${YOUTUBE_PLAYLIST_ID}&index=${video.index}`)}">▶ ${escapeHtml(video.duration)}</a>`
+        : '';
+      return `<li data-toc-slug="${c.slug}"><span>${escapeHtml(c.label)}</span> — ${escapeHtml(c.title)}${videoLink}</li>`;
+    })
     .join('\n');
 
   const chaptersHtml = book.chapters
     .map((c) => {
       const pt = book.parts.find((p) => p.id === c.partId);
       const kicker = pt ? `Part ${pt.num} · ${pt.title} · ${c.label}` : c.label;
+      const video = CHAPTER_VIDEOS[c.slug];
+      const watchUrl = video
+        ? `https://www.youtube.com/watch?v=${video.id}&list=${YOUTUBE_PLAYLIST_ID}&index=${video.index}`
+        : '';
+      const shortUrl = video ? `https://youtu.be/${video.id}` : '';
+      const videoBanner = video
+        ? `<div class="print-video-banner">
+            <div class="print-video-top">
+              <span class="print-video-badge">▶ Chapter Video</span>
+              <span class="print-video-title">${escapeHtml(video.title)}</span>
+              <span class="print-video-dur">${escapeHtml(video.duration)}</span>
+            </div>
+            <div class="print-video-link-row">Watch on YouTube: <a href="${escapeHtml(watchUrl)}">${escapeHtml(shortUrl)}</a></div>
+          </div>`
+        : '';
       return `<section class="print-chapter" data-print-slug="${c.slug}">
         <div class="print-kicker">${escapeHtml(kicker)}</div>
         <h1 class="print-ch-title">${escapeHtml(c.title)}</h1>
-        ${renderBlocks(c.blocks, './assets/figures/')}
+        ${videoBanner}
+        ${renderBlocks(c.blocks, './assets/figures/', { isPrint: true })}
       </section>`;
     })
     .join('\n');
@@ -602,6 +713,7 @@ function buildPrintBookHtml(book) {
       line-height: 1.56;
       background: #FFFFFF;
     }
+    a { color: #0B5D6B; text-decoration: underline; }
     .print-toolbar {
       position: sticky; top: 0; z-index: 99;
       background: #0B2545; color: #FFF; padding: 12px 24px;
@@ -639,10 +751,32 @@ function buildPrintBookHtml(book) {
       color: #0B2545;
       border-bottom: 2px solid #0F766E;
       padding-bottom: 6pt;
-      margin-bottom: 14pt;
+      margin-bottom: 10pt;
     }
-    .toc-page ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 24pt; font-size: 9.2pt; line-height: 1.65; }
+    .print-playlist-banner {
+      background: #F1F5F9;
+      border: 1px solid #CBD5E1;
+      border-left: 3.5pt solid #0B2545;
+      border-radius: 4pt;
+      padding: 7pt 10pt;
+      margin: 0 0 11pt 0;
+      font-family: 'Liberation Sans', sans-serif;
+      font-size: 8.6pt;
+      color: #0F172A;
+    }
+    .print-playlist-banner strong { color: #0B2545; }
+    .toc-page ul { list-style: none; padding: 0; margin: 0; columns: 2; column-gap: 22pt; font-size: 8.7pt; line-height: 1.56; }
+    .toc-page li { break-inside: avoid; }
     .toc-page li span { font-weight: 700; color: #0B2545; }
+    .print-toc-video {
+      font-family: 'Liberation Sans', sans-serif;
+      font-size: 7.4pt;
+      font-weight: 600;
+      color: #0B5D6B;
+      margin-left: 4pt;
+      text-decoration: none;
+      white-space: nowrap;
+    }
     .print-chapter {
       break-before: page;
       page-break-before: always;
@@ -660,10 +794,26 @@ function buildPrintBookHtml(book) {
       font-family: 'Liberation Sans', sans-serif;
       font-size: 20pt;
       color: #0B2545;
-      margin: 0 0 14pt 0;
+      margin: 0 0 10pt 0;
       padding-bottom: 8pt;
       border-bottom: 1.5px solid #CBD5E1;
     }
+    .print-video-banner {
+      background: #F8FAFC;
+      border: 1px solid #CBD5E1;
+      border-left: 3.5pt solid #0B2545;
+      border-radius: 4pt;
+      padding: 7.5pt 11pt;
+      margin: 0 0 12pt 0;
+      font-family: 'Liberation Sans', sans-serif;
+      break-inside: avoid;
+    }
+    .print-video-top { display: flex; align-items: center; gap: 7pt; flex-wrap: wrap; margin-bottom: 3pt; }
+    .print-video-badge { background: #0B2545; color: #FFFFFF; font-size: 7pt; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; padding: 1.5pt 6pt; border-radius: 3pt; }
+    .print-video-title { font-size: 9.2pt; font-weight: 700; color: #0B2545; }
+    .print-video-dur { font-size: 8pt; color: #475569; font-weight: 600; }
+    .print-video-link-row { font-size: 8.4pt; color: #334155; }
+    .print-video-link-row a { color: #0B5D6B; font-weight: 600; }
     h2 {
       font-family: 'Liberation Sans', sans-serif;
       font-size: 13pt;
@@ -743,6 +893,7 @@ function buildPrintBookHtml(book) {
   </section>
   <section class="toc-page" id="print-toc">
     <h1>Contents</h1>
+    <div class="print-playlist-banner"><strong>▶ Video Companion (30 Chapter Overviews):</strong> <a href="${escapeHtml(YOUTUBE_PLAYLIST_URL)}">${escapeHtml(YOUTUBE_PLAYLIST_URL)}</a></div>
     <ul>${tocItems}</ul>
   </section>
   ${chaptersHtml}
