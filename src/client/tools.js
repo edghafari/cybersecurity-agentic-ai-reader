@@ -544,4 +544,293 @@
       setupEl.hidden = false;
     });
   }
+
+  /* ========================================================================
+     4. INTERACTIVE ARCHITECTURE & COMPLIANCE AUDITOR (architect.html)
+     ======================================================================== */
+  const archRoot = document.getElementById('arch-auditor');
+  if (archRoot) {
+    const VERTICALS = {
+      healthcare: {
+        name: 'Healthcare · Clinical Prior-Auth & Claims Copilot',
+        regs: ['HIPAA Security Rule', 'HITECH Breach Notification', 'FDA SaMD Guidance', 'NIST CSF 2.0'],
+      },
+      fintech: {
+        name: 'FinTech · Treasury & Fraud Dispute Agent',
+        regs: ['PCI DSS 4.0', 'SOX ITGCs', 'GLBA Safeguards', 'SEC 4-Day Cyber Disclosure'],
+      },
+      defense: {
+        name: 'Defense / Gov · Acquisition & Engineering RAG Analyst',
+        regs: ['NIST SP 800-171 / 800-53 + COSAiS', 'CMMC 2.0', 'DFARS 72-Hr Reporting', 'OMB M-25-21'],
+      },
+      saas: {
+        name: 'Enterprise SaaS · Autonomous L1/L2 Agentic SOC Triage',
+        regs: ['SOC 2 Type II', 'ISO/IEC 27001 & 42001', 'EU AI Act High-Risk (2026–2027)', 'NIST AI RMF'],
+      },
+    };
+
+    const RULES = [
+      {
+        mod: 'identity',
+        always: true,
+        reqCtrl: 'oauth',
+        id: 'OWASP ASI03 · NIST CAISI',
+        csf: 'PR.AA',
+        gap: 'Static service-account tokens allow confused-deputy privilege escalation without human attribution.',
+        fix: 'Deploy short-lived SPIFFE X.509-SVIDs + RFC 8693 OAuth Token Exchange (Human ∩ Agent Ceiling ∩ Task Intent).',
+      },
+      {
+        mod: 'rag',
+        reqCtrl: 'biba',
+        id: 'OWASP ASI01 / LLM01 · AML.T0051.001',
+        csf: 'PR.DS',
+        gap: 'Unpartitioned RAG vector index allows indirect prompt injection from untrusted external documents (Biba violation).',
+        fix: 'Enforce Biba trust-tier corpus partitioning, provenance tagging, and untrusted-imperative quarantine.',
+      },
+      {
+        mod: 'mcp',
+        reqCtrl: 'pinning',
+        id: 'OWASP ASI04 · AML.T0116',
+        csf: 'GV.SC',
+        gap: 'Unpinned third-party MCP tool descriptors permit silent overnight rug-pulls & credential exfiltration.',
+        fix: 'Pin canonical SHA-256 MCP manifest hashes in CycloneDX 1.6 AIBOM and fail-closed on schema drift.',
+      },
+      {
+        mod: 'a2a',
+        reqCtrl: 'a2a_sig',
+        id: 'OWASP ASI07 / ASI08',
+        csf: 'PR.IR',
+        gap: 'Unauthenticated inter-agent delegation exposes spoofed peer agents and cascading retry amplification.',
+        fix: 'Require mTLS + ECDSA-signed A2A Agent Cards, delegation hop-depth limits, and circuit breakers.',
+      },
+      {
+        mod: 'memory',
+        reqCtrl: 'mem_gate',
+        id: 'OWASP ASI06 · AML.T0095',
+        csf: 'PR.DS',
+        gap: 'Unrestricted long-term memory writes allow cross-session persistent preference poisoning.',
+        fix: 'Block persistent memory writes during sessions that ingested untrusted sources; attach signed provenance + TTL.',
+      },
+      {
+        mod: 'sandbox',
+        reqCtrl: 'microvm',
+        id: 'OWASP ASI05',
+        csf: 'PR.PS',
+        gap: 'Shared-kernel Linux containers expose host escape risks when executing untrusted agent-generated code.',
+        fix: 'Isolate code execution in ephemeral Firecracker/gVisor microVMs with read-only rootfs and zero egress.',
+      },
+      {
+        mod: 'public_llm',
+        reqCtrl: 'pdp',
+        id: 'MITRE ATLAS AML.M0037 / AML.CS0042',
+        csf: 'DE.AE',
+        gap: 'Direct outbound LLM API access without an external PDP/proxy hides scope drift and Living-off-AI-APIs C2.',
+        fix: 'Route all tool & LLM traffic through an external OPA/Rego PDP + AI Egress Proxy with CV < 0.15 beacon telemetry.',
+      },
+      {
+        mod: 'audit',
+        always: true,
+        reqCtrl: 'worm',
+        id: 'NIST SP 800-86 · CSF RS.AN',
+        csf: 'DE.CM',
+        gap: 'Ephemeral agent sessions without tamper-evident logging lose forensic chain of custody during incidents.',
+        fix: 'Stream hash-chained tool-call + RAG provenance ledgers to WORM storage with out-of-band kill switch.',
+      },
+    ];
+
+    const vertSel = document.getElementById('arch-vertical');
+    const modBoxes = [...archRoot.querySelectorAll('[data-arch-mod]')];
+    const ctrlBoxes = [...archRoot.querySelectorAll('[data-arch-ctrl]')];
+    let lastReport = null;
+
+    function computeAudit() {
+      const vertKey = vertSel?.value || 'healthcare';
+      const vert = VERTICALS[vertKey];
+      const activeMods = new Set(modBoxes.filter((c) => c.checked).map((c) => c.dataset.archMod));
+      const activeCtrls = new Set(ctrlBoxes.filter((c) => c.checked).map((c) => c.dataset.archCtrl));
+
+      const applicable = RULES.filter((r) => r.always || activeMods.has(r.mod));
+      const mitigated = applicable.filter((r) => activeCtrls.has(r.reqCtrl));
+      const gaps = applicable.filter((r) => !activeCtrls.has(r.reqCtrl));
+      const score = applicable.length ? Math.round((mitigated.length / applicable.length) * 100) : 100;
+
+      document.getElementById('arch-score-val').textContent = `${score}%`;
+      document.getElementById('arch-score-bar').style.width = `${score}%`;
+      document.getElementById('arch-mitigated-val').textContent = `${mitigated.length} / ${applicable.length} controls verified`;
+      document.getElementById('arch-regs-list').innerHTML = vert.regs.map((r) => `<span class="lab-tag">${r}</span>`).join('');
+
+      const gapsEl = document.getElementById('arch-gaps-list');
+      if (!gaps.length) {
+        gapsEl.innerHTML = '<div class="sim-verdict is-defended"><strong>✓ ZERO UNMITIGATED TRUST-BOUNDARY GAPS</strong><p>All active architecture modules have matching deterministic controls outside the LLM loop. Ready for Capstone Dossier export!</p></div>';
+      } else {
+        gapsEl.innerHTML = gaps.map((g) => `<div class="exam-missed-card">
+          <div class="exam-missed-head"><strong>UNMITIGATED GAP · ${g.id}</strong> · NIST CSF 2.0 <code>${g.csf}</code></div>
+          <p style="margin:4px 0"><strong>Risk:</strong> ${g.gap}</p>
+          <p class="exam-missed-expl"><strong>Required Deterministic Control:</strong> ${g.fix}</p>
+        </div>`).join('');
+      }
+
+      lastReport = {
+        generated_at: '2027-01-01',
+        course: 'GWU EMSE 6540 Capstone Architecture Spec',
+        vertical: vert.name,
+        regulatory_drivers: vert.regs,
+        active_modules: [...activeMods],
+        deployed_controls: [...activeCtrls],
+        readiness_score_pct: score,
+        mitigated_count: mitigated.length,
+        total_applicable: applicable.length,
+        open_gaps: gaps.map((g) => ({ framework: g.id, csf: g.csf, risk: g.gap, remediation: g.fix })),
+      };
+    }
+
+    function exportMarkdown() {
+      if (!lastReport) return '';
+      const gapLines = lastReport.open_gaps.length
+        ? lastReport.open_gaps.map((g, i) => `${i + 1}. **[${g.framework} | CSF ${g.csf}]** ${g.risk}\n   - *Required Control:* ${g.remediation}`).join('\n')
+        : '_None — all active trust boundaries have deterministic controls verified._';
+      return `# EMSE 6540 Capstone Architecture & Compliance Spec\n\n- **Vertical:** ${lastReport.vertical}\n- **Readiness Score:** ${lastReport.readiness_score_pct}% (${lastReport.mitigated_count}/${lastReport.total_applicable} controls)\n- **Regulatory Drivers:** ${lastReport.regulatory_drivers.join(', ')}\n- **Active Modules:** ${lastReport.active_modules.join(', ') || 'Core Identity + Audit'}\n- **Deployed Deterministic Controls:** ${lastReport.deployed_controls.join(', ') || 'None'}\n\n## Open Trust-Boundary Gaps\n${gapLines}\n`;
+    }
+
+    function triggerDownload(filename, text, mime) {
+      const blob = new Blob([text], { type: mime });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+
+    vertSel?.addEventListener('change', computeAudit);
+    modBoxes.forEach((c) => c.addEventListener('change', computeAudit));
+    ctrlBoxes.forEach((c) => c.addEventListener('change', computeAudit));
+    document.getElementById('arch-enable-all')?.addEventListener('click', () => { ctrlBoxes.forEach((c) => { c.checked = true; }); computeAudit(); });
+    document.getElementById('arch-clear-all')?.addEventListener('click', () => { ctrlBoxes.forEach((c) => { c.checked = false; }); computeAudit(); });
+    document.getElementById('arch-export-md')?.addEventListener('click', () => triggerDownload('EMSE6540_Capstone_Architecture_Spec.md', exportMarkdown(), 'text/markdown'));
+    document.getElementById('arch-export-json')?.addEventListener('click', () => triggerDownload('EMSE6540_Capstone_Architecture_Spec.json', JSON.stringify(lastReport, null, 2), 'application/json'));
+    computeAudit();
+  }
+
+  /* ========================================================================
+     5. SPACED-REPETITION FLASHCARD STUDIO (flashcards.html)
+     ======================================================================== */
+  const fcRoot = document.getElementById('flashcard-studio');
+  if (fcRoot && Array.isArray(window.CYBER_FLASHCARDS)) {
+    const FC_KEY = 'cyber_ai_flashcards';
+    const allCards = window.CYBER_FLASHCARDS;
+    let deck = allCards.slice();
+    let idx = 0;
+    let flipped = false;
+    let activeFilter = 'all';
+
+    function loadProgress() {
+      try { return JSON.parse(localStorage.getItem(FC_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveProgress(obj) {
+      try { localStorage.setItem(FC_KEY, JSON.stringify(obj)); } catch {}
+    }
+
+    function applyFilter(filterName) {
+      activeFilter = filterName;
+      const prog = loadProgress();
+      if (filterName === 'review') {
+        deck = allCards.filter((c) => prog[c.id] !== 'mastered');
+      } else if (filterName === 'highyield') {
+        deck = allCards.filter((c) => c.cat === 'High-Yield Formula & Framework');
+      } else if (filterName === 'glossary') {
+        deck = allCards.filter((c) => c.cat === 'Glossary Term');
+      } else {
+        deck = allCards.slice();
+      }
+      idx = 0;
+      flipped = false;
+      fcRoot.querySelectorAll('[data-fc-filter]').forEach((b) => b.classList.toggle('is-active', b.dataset.fcFilter === filterName));
+      renderCard();
+    }
+
+    function renderCard() {
+      const prog = loadProgress();
+      const masteredTotal = allCards.filter((c) => prog[c.id] === 'mastered').length;
+      document.getElementById('fc-mastered-stat').textContent = `${masteredTotal} / ${allCards.length} mastered`;
+      const cardEl = document.getElementById('fc-card');
+      const frontEl = document.getElementById('fc-front-text');
+      const backEl = document.getElementById('fc-back-text');
+      const badgeEl = document.getElementById('fc-cat-badge');
+      const posEl = document.getElementById('fc-pos-label');
+
+      if (!deck.length) {
+        badgeEl.textContent = 'Deck Complete';
+        frontEl.textContent = 'All cards in this filter are mastered!';
+        backEl.textContent = 'Switch back to "All Cards" or reset progress to review again.';
+        posEl.textContent = '0 / 0';
+        cardEl.classList.remove('is-flipped');
+        return;
+      }
+
+      const cur = deck[idx];
+      const status = prog[cur.id] === 'mastered' ? ' · ✓ Mastered' : '';
+      badgeEl.textContent = `${cur.cat}${status}`;
+      frontEl.textContent = cur.front;
+      backEl.textContent = cur.back;
+      posEl.textContent = `Card ${idx + 1} of ${deck.length}`;
+      cardEl.classList.toggle('is-flipped', flipped);
+    }
+
+    const cardBtn = document.getElementById('fc-card');
+    cardBtn?.addEventListener('click', () => { flipped = !flipped; renderCard(); });
+    document.getElementById('fc-prev')?.addEventListener('click', () => { if (deck.length) { idx = (idx - 1 + deck.length) % deck.length; flipped = false; renderCard(); } });
+    document.getElementById('fc-next')?.addEventListener('click', () => { if (deck.length) { idx = (idx + 1) % deck.length; flipped = false; renderCard(); } });
+    document.getElementById('fc-shuffle')?.addEventListener('click', () => {
+      for (let i = deck.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      idx = 0; flipped = false; renderCard();
+    });
+    document.getElementById('fc-know')?.addEventListener('click', () => {
+      if (!deck.length) return;
+      const prog = loadProgress();
+      prog[deck[idx].id] = 'mastered';
+      saveProgress(prog);
+      if (activeFilter === 'review') { deck.splice(idx, 1); if (idx >= deck.length) idx = 0; }
+      else { idx = (idx + 1) % deck.length; }
+      flipped = false;
+      renderCard();
+    });
+    document.getElementById('fc-again')?.addEventListener('click', () => {
+      if (!deck.length) return;
+      const prog = loadProgress();
+      prog[deck[idx].id] = 'review';
+      saveProgress(prog);
+      idx = (idx + 1) % deck.length;
+      flipped = false;
+      renderCard();
+    });
+    document.getElementById('fc-reset')?.addEventListener('click', () => { saveProgress({}); applyFilter('all'); });
+    fcRoot.querySelectorAll('[data-fc-filter]').forEach((b) => b.addEventListener('click', () => applyFilter(b.dataset.fcFilter)));
+
+    document.addEventListener('keydown', (e) => {
+      if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+      if (e.code === 'Space') { e.preventDefault(); flipped = !flipped; renderCard(); }
+      else if (e.key === 'ArrowRight' && deck.length) { idx = (idx + 1) % deck.length; flipped = false; renderCard(); }
+      else if (e.key === 'ArrowLeft' && deck.length) { idx = (idx - 1 + deck.length) % deck.length; flipped = false; renderCard(); }
+    });
+    applyFilter('all');
+  }
+
+  /* ========================================================================
+     6. INCIDENT POST-MORTEM CASEBOOK FILTER (cases.html)
+     ======================================================================== */
+  const casesRoot = document.getElementById('casebook-app');
+  if (casesRoot) {
+    const cards = [...casesRoot.querySelectorAll('[data-case-era]')];
+    const btns = [...casesRoot.querySelectorAll('[data-case-filter]')];
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.caseFilter;
+        btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        cards.forEach((c) => { c.hidden = !(f === 'all' || c.dataset.caseEra === f); });
+      });
+    });
+  }
 })();

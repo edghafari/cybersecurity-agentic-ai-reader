@@ -1,11 +1,14 @@
 /* Offline-Capable Service Worker for Principles of Cybersecurity in the Age of Agentic AI */
-const CACHE_NAME = 'cyber-ai-reader-v2027-01';
+const CACHE_NAME = 'cyber-ai-reader-v2027-02';
 const CORE_ASSETS = [
   './',
   './index.html',
   './simulator.html',
   './calculators.html',
   './exam.html',
+  './architect.html',
+  './flashcards.html',
+  './cases.html',
   './pdf-builder.html',
   './chapters/appendix-a.html',
   './chapters/appendix-d.html',
@@ -14,6 +17,7 @@ const CORE_ASSETS = [
   './assets/tools.js',
   './assets/search-index.js',
   './assets/exam-bank.js',
+  './assets/flashcards-data.js',
   './assets/icon.svg',
 ];
 

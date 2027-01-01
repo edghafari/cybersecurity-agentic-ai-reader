@@ -3383,5 +3383,78 @@ img, svg, video, iframe {
 .exam-missed-head { font-size: 0.8rem; color: var(--ink-muted); margin-bottom: 6px; }
 .exam-missed-expl { margin: 8px 0 0; color: var(--ink-secondary); }
 
+/* Spaced-Repetition Flashcard Studio */
+.fc-stage {
+  max-width: 720px;
+  margin: 18px auto 0;
+}
+.fc-card {
+  width: 100%;
+  min-height: 250px;
+  padding: 28px 30px;
+  border-radius: var(--radius-lg);
+  border: 2px solid var(--border-strong);
+  border-top: 4px solid var(--gw-teal);
+  background: var(--bg-surface);
+  color: var(--ink-primary);
+  box-shadow: var(--shadow-md);
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  cursor: pointer;
+  transition: transform 0.16s ease, border-color 0.16s ease;
+}
+.fc-card:hover { transform: translateY(-2px); border-color: var(--gw-gold); }
+.fc-card.is-flipped { border-top-color: var(--gw-gold); background: var(--bg-subtle); }
+.fc-front-text {
+  font-family: var(--font-serif);
+  font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+  font-weight: 700;
+  color: var(--gw-navy);
+  line-height: 1.28;
+}
+.fc-back-text {
+  display: none;
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: var(--ink-primary);
+}
+.fc-card.is-flipped .fc-back-text { display: block; }
+.fc-card.is-flipped .fc-hint-front { display: none; }
+.fc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+/* Incident Post-Mortem Casebook */
+.case-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.case-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-top: 4px solid var(--gw-navy);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.case-card[data-case-era="agentic"] { border-top-color: var(--gw-teal); }
+.case-card h3 { margin: 2px 0 0; font-size: 1.04rem; color: var(--gw-navy); }
+.case-row { font-size: 0.86rem; line-height: 1.5; color: var(--ink-secondary); margin: 0; }
+.case-row strong { color: var(--ink-primary); }
+
+
 
 

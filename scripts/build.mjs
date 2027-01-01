@@ -20,6 +20,9 @@ const CHEAT_SHEET_PDF = 'Cybersecurity_Agentic_AI_Cheat_Sheet.pdf';
 const SCHEDULE_PDF = 'EMSE6540_Course_Schedule_Spring_2027.pdf';
 const TABLETOP_PDF = 'Cybersecurity_Agentic_AI_Tabletop_Exercises.pdf';
 const CAPSTONE_PDF = 'EMSE6540_Capstone_Architecture_Dossier.pdf';
+const CASEBOOK_PDF = 'EMSE6540_Incident_Post_Mortem_Casebook.pdf';
+const CAREER_PDF = 'EMSE6540_Career_and_CISO_Portfolio_Guide.pdf';
+const HW_PDF = 'EMSE6540_Homework_Pack_HW1_to_HW8_Spring_2027.pdf';
 const LABS_ZIP = 'Cybersecurity_Agentic_AI_Labs.zip';
 const TEMPLATES_ZIP = 'Cybersecurity_Agentic_AI_Templates.zip';
 const COVER_FILENAME = 'cover.jpg';
@@ -119,6 +122,15 @@ const EXTRA_LABS = [
     title: 'Capstone Hardening Workshop: Securing Meridian’s Enterprise Agent (6 Milestones)',
     summary: 'Verify 6 deterministic blue-team defenses end-to-end (Biba provenance, MCP SHA-256 pinning, RFC 8693 scope intersection, memory write-gating, external PDP/PEP, and hash-chained audit ledger) against a 10-case automated verification harness.',
     tags: ['Capstone', 'OWASP ASI01–10', '100-Pt Harness'],
+  },
+  {
+    slug: 'ch20',
+    num: 12,
+    part: 'Part V · Optional Live LLM',
+    file: 'Lab12_Ch20_Optional_Live_LLM_Gateway_Lab.ipynb',
+    title: 'Optional Live-LLM External PEP Gateway (Gemini Interactions API + Offline Fallback)',
+    summary: 'Intercept indirect prompt-injected tool calls outside a real Gemini model using the official google-genai Interactions API, with zero-key deterministic offline fallback so every student can verify ExternalAgentPEP immediately.',
+    tags: ['google-genai', 'External PEP', 'Offline Fallback'],
   },
 ];
 
@@ -417,6 +429,10 @@ function buildSidebar(book, activeSlug, rootPrefix) {
     <span class="nav-item-num">⚡</span>
     <span class="nav-item-title">Attack &amp; Defense Simulator</span>
   </a>
+  <a class="nav-item-link${activeSlug === 'architect' ? ' is-current' : ''}" href="${rootPrefix}architect.html">
+    <span class="nav-item-num">⛨</span>
+    <span class="nav-item-title">Architecture Auditor</span>
+  </a>
   <a class="nav-item-link${activeSlug === 'calculators' ? ' is-current' : ''}" href="${rootPrefix}calculators.html">
     <span class="nav-item-num">∑</span>
     <span class="nav-item-title">Quantitative Security Lab</span>
@@ -425,13 +441,21 @@ function buildSidebar(book, activeSlug, rootPrefix) {
     <span class="nav-item-num">⏱</span>
     <span class="nav-item-title">Timed SY0-801 Mock Exam</span>
   </a>
+  <a class="nav-item-link${activeSlug === 'flashcards' ? ' is-current' : ''}" href="${rootPrefix}flashcards.html">
+    <span class="nav-item-num">▤</span>
+    <span class="nav-item-title">Flashcard Studio (134)</span>
+  </a>
+  <a class="nav-item-link${activeSlug === 'cases' ? ' is-current' : ''}" href="${rootPrefix}cases.html">
+    <span class="nav-item-num">⚖</span>
+    <span class="nav-item-title">Incident Casebook (8)</span>
+  </a>
   <a class="nav-item-link" href="${rootPrefix}index.html#mastery-dashboard">
     <span class="nav-item-num">◎</span>
     <span class="nav-item-title">Mastery Dashboard (120 MCQs)</span>
   </a>
   <a class="nav-item-link" href="${rootPrefix}index.html#labs-directory">
     <span class="nav-item-num">⌘</span>
-    <span class="nav-item-title">Colab Security Labs (11)</span>
+    <span class="nav-item-title">Colab Security Labs (${ALL_LABS.length})</span>
   </a>
   <a class="nav-item-link${activeSlug === 'pdf-builder' ? ' is-current' : ''}" href="${rootPrefix}pdf-builder.html">
     <span class="nav-item-num">⎙</span>
@@ -712,14 +736,15 @@ function buildHomePage(book, assetHashes) {
       <div class="book-hero-kicker">Graduate Textbook · Revised Edition · January 2027</div>
       <h1 class="book-hero-title">${escapeHtml(book.title)}</h1>
       <p class="book-hero-author">${escapeHtml(book.author)}</p>
-      <p class="book-hero-desc">${escapeHtml(book.subtitle)}. Complete 30-chapter offline-capable interactive edition featuring 120 graded MCQs, 11 runnable Python/Google Colab labs, live Attack/Defense Simulator, Quantitative Risk Calculators, Timed SY0-801 Mock Exam, Policy-as-Code starter kit, 30 chapter videos, and 83 zoomable figures.</p>
+      <p class="book-hero-desc">${escapeHtml(book.subtitle)}. Complete 30-chapter offline-capable interactive edition featuring 120 graded MCQs, 12 runnable Python/Google Colab labs, 6 interactive engineering &amp; study tools (Attack/Defense Simulator, Architecture &amp; Compliance Auditor, Quantitative Risk Calculators, Timed SY0-801 Mock Exam, 134-Card Flashcard Studio, and 8-Breach Casebook), Policy-as-Code starter kit, GWID Homework Pack, 30 chapter videos, and 83 zoomable figures.</p>
       <div class="hero-actions">
         <a class="btn-primary" href="./chapters/ch01.html">Start Reading Chapter 1 →</a>
-        <a class="btn-ghost-light" href="./simulator.html">⚡ Attack/Defense Simulator</a>
+        <a class="btn-ghost-light" href="./simulator.html">⚡ Simulator</a>
+        <a class="btn-ghost-light" href="./architect.html">⛨ Architecture Auditor</a>
         <a class="btn-ghost-light" href="./exam.html">⏱ Timed Mock Exam</a>
-        <a class="btn-ghost-light" href="#labs-directory">⌘ 11 Colab Labs</a>
+        <a class="btn-ghost-light" href="./flashcards.html">▤ 134 Flashcards</a>
+        <a class="btn-ghost-light" href="#labs-directory">⌘ ${ALL_LABS.length} Colab Labs</a>
         <a class="btn-ghost-light" href="./assets/${PDF_FILENAME}" download>↓ Full Book PDF</a>
-        <a class="btn-ghost-light" href="${YOUTUBE_PLAYLIST_URL}" target="_blank" rel="noopener noreferrer">▶ Videos (30)</a>
       </div>
     </div>
   </section>
@@ -727,21 +752,26 @@ function buildHomePage(book, assetHashes) {
   <section class="home-stats-strip" aria-label="Book statistics">
     <div class="stat-tile"><div class="stat-tile-num">30 + App.</div><div class="stat-tile-label">Chapters &amp; Appendices A–D</div></div>
     <div class="stat-tile"><div class="stat-tile-num">120 MCQs</div><div class="stat-tile-label">Interactive Quizzes &amp; Mock Exam</div></div>
-    <div class="stat-tile"><div class="stat-tile-num">11 Labs</div><div class="stat-tile-label">Colab Labs + Hardening Workshop</div></div>
-    <div class="stat-tile"><div class="stat-tile-num">3 Tools</div><div class="stat-tile-label">Simulator · Calculators · Exam</div></div>
+    <div class="stat-tile"><div class="stat-tile-num">${ALL_LABS.length} Labs</div><div class="stat-tile-label">Colab + Live/Offline Gateway</div></div>
+    <div class="stat-tile"><div class="stat-tile-num">6 Tools</div><div class="stat-tile-label">Sim · Auditor · Calc · Exam · Cards · Cases</div></div>
     <div class="stat-tile"><div class="stat-tile-num">30 Videos</div><div class="stat-tile-label">Chapter Video Overviews</div></div>
     <div class="stat-tile"><div class="stat-tile-num">${totalFigs}</div><div class="stat-tile-label">Zoomable Figures (${Math.round(totalWords / 1000)}K words)</div></div>
   </section>
 
   <section class="home-section" id="interactive-tools">
     <div class="home-section-head">
-      <h2 class="home-section-title">Interactive In-Browser Engineering Tools</h2>
+      <h2 class="home-section-title">Interactive In-Browser Engineering &amp; Study Tools (6)</h2>
     </div>
     <div class="tools-launch-grid">
       <a class="tool-launch-card" href="./simulator.html">
         <span class="tool-launch-kicker">⚡ Zero-Install Sandbox</span>
         <strong>Agentic Attack &amp; Defense Simulator</strong>
         <span>Toggle deterministic controls (Biba, SHA-256 Pinning, RFC 8693, Memory Gate, External PDP) against 5 live threat flows.</span>
+      </a>
+      <a class="tool-launch-card" href="./architect.html">
+        <span class="tool-launch-kicker">⛨ Capstone Blueprint Tool</span>
+        <strong>Architecture &amp; Compliance Auditor</strong>
+        <span>Audit Healthcare, FinTech, Defense, or SaaS agent designs against OWASP ASI, MITRE ATLAS &amp; NIST CSF 2.0 and export specs.</span>
       </a>
       <a class="tool-launch-card" href="./calculators.html">
         <span class="tool-launch-kicker">∑ Live Quantitative Lab</span>
@@ -753,12 +783,22 @@ function buildHomePage(book, assetHashes) {
         <strong>Timed SY0-801 &amp; Agentic AI Mock Exam</strong>
         <span>Randomized timed drills (15–55 questions + 5 scenario PBQs) with domain-by-domain scorecards &amp; scaled 900-pt readiness.</span>
       </a>
+      <a class="tool-launch-card" href="./flashcards.html">
+        <span class="tool-launch-kicker">▤ Spaced Repetition</span>
+        <strong>134-Card Flashcard Mastery Studio</strong>
+        <span>Active-recall flashcards built from Appendix D’s 119 glossary terms + 15 high-yield formula/OWASP ASI/ATLAS cards.</span>
+      </a>
+      <a class="tool-launch-card" href="./cases.html">
+        <span class="tool-launch-kicker">⚖ Real-World Forensics</span>
+        <strong>Incident Post-Mortem Casebook (8 Breaches)</strong>
+        <span>Structured breach anatomy from SolarWinds, Log4Shell &amp; CrowdStrike through SesameOp (AML.CS0042) &amp; MCP tool poisoning.</span>
+      </a>
     </div>
   </section>
 
   <section class="home-section" id="course-pack">
     <div class="home-section-head">
-      <h2 class="home-section-title">Course Study Pack, Capstone Dossier &amp; Starter Kits</h2>
+      <h2 class="home-section-title">Course Study Pack, Homeworks, Casebook &amp; Starter Kits</h2>
     </div>
     <div class="resource-pack-grid">
       <a class="resource-pack-card" href="./assets/${CHEAT_SHEET_PDF}" download>
@@ -769,7 +809,17 @@ function buildHomePage(book, assetHashes) {
       <a class="resource-pack-card" href="./assets/${SCHEDULE_PDF}" download>
         <span class="resource-pack-badge">1-Page Matrix</span>
         <strong>EMSE 6540 Course Schedule (Spring 2027)</strong>
-        <span>14-week graduate syllabus mapping all 30 chapters, 11 Colab labs, 3 tabletops, and exam domains.</span>
+        <span>Graduate syllabus matrix mapping all 30 chapters, 12 Colab labs, 8 sessions, tabletops, and exam domains.</span>
+      </a>
+      <a class="resource-pack-card" href="./assets/${HW_PDF}" download>
+        <span class="resource-pack-badge">HW1–HW8 PDF</span>
+        <strong>GWID-Parameterized Homework Pack</strong>
+        <span>8 weekly quantitative &amp; architectural assignments mapped 1:1 to Sessions 1–8 using your GWID last 2 digits.</span>
+      </a>
+      <a class="resource-pack-card" href="./assets/${CASEBOOK_PDF}" download>
+        <span class="resource-pack-badge">8 Breaches PDF</span>
+        <strong>Incident Post-Mortem Casebook</strong>
+        <span>Printable 8-incident executive briefing covering SolarWinds, Log4Shell, Change Healthcare, CrowdStrike, SesameOp &amp; MCP.</span>
       </a>
       <a class="resource-pack-card" href="./assets/${TABLETOP_PDF}" download>
         <span class="resource-pack-badge">3 Scenarios PDF</span>
@@ -781,10 +831,15 @@ function buildHomePage(book, assetHashes) {
         <strong>Semester Capstone Architecture Dossier</strong>
         <span>4 regulated verticals (Healthcare, FinTech, Defense, SaaS), 5-part blueprint &amp; 5-minute Executive CISO Defense.</span>
       </a>
+      <a class="resource-pack-card" href="./assets/${CAREER_PDF}" download>
+        <span class="resource-pack-badge">NICE &amp; CISO PDF</span>
+        <strong>Career &amp; CISO Portfolio Guide</strong>
+        <span>NIST NICE 2026–2027 work-role mapping, certification roadmap, GitHub portfolio checklist &amp; CISO interview prep.</span>
+      </a>
       <a class="resource-pack-card" href="./assets/${LABS_ZIP}" download>
-        <span class="resource-pack-badge">11 Labs ZIP</span>
-        <strong>All 11 Python / Colab Security Labs</strong>
-        <span>Download all 11 verified Jupyter notebooks (including Lab 11 Enterprise Agent Hardening Workshop) in one archive.</span>
+        <span class="resource-pack-badge">${ALL_LABS.length} Labs ZIP</span>
+        <strong>All ${ALL_LABS.length} Python / Colab Security Labs</strong>
+        <span>Download all ${ALL_LABS.length} verified Jupyter notebooks (including Lab 11 Hardening Workshop &amp; Lab 12 Live/Offline Gateway).</span>
       </a>
       <a class="resource-pack-card" href="./assets/${TEMPLATES_ZIP}" download>
         <span class="resource-pack-badge">Starter Kit ZIP</span>
@@ -1357,7 +1412,7 @@ function buildPrintBookHtml(book) {
       <strong>▶ Interactive Web Reader &amp; Video Companion (Revised Edition — January 2027):</strong>
       Reader: <a href="${READER_LIVE_URL}">${READER_LIVE_URL}</a> ·
       30 Videos: <a href="${escapeHtml(YOUTUBE_PLAYLIST_URL)}">${escapeHtml(YOUTUBE_PLAYLIST_URL)}</a> ·
-      Tools: <a href="${READER_LIVE_URL}simulator.html">Simulator</a> · <a href="${READER_LIVE_URL}calculators.html">Calculators</a> · <a href="${READER_LIVE_URL}exam.html">Timed Mock Exam</a>
+      Tools: <a href="${READER_LIVE_URL}simulator.html">Simulator</a> · <a href="${READER_LIVE_URL}architect.html">Auditor</a> · <a href="${READER_LIVE_URL}calculators.html">Calculators</a> · <a href="${READER_LIVE_URL}exam.html">Mock Exam</a> · <a href="${READER_LIVE_URL}flashcards.html">Flashcards</a> · <a href="${READER_LIVE_URL}cases.html">Casebook</a>
     </div>
     <ul>${tocItems}</ul>
     <h2 style="margin-top:12pt;font-size:10.5pt;border-bottom:1px solid #CBD5E1;padding-bottom:3pt">Clickable Google Colab Security Labs Index (${ALL_LABS.length} Zero-API-Key Notebooks)</h2>
@@ -1624,6 +1679,314 @@ function buildExamBank(book, answerKeyMap) {
   return bank;
 }
 
+function stripTagsDecode(html) {
+  return String(html || '')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function buildFlashcardsData(book) {
+  const highYield = [
+    { id: 'hy-01', cat: 'High-Yield Formula & Framework', front: 'Time-Based Security Inequality (P, D, R)', back: 'P > D + R — Protection delay (P) must strictly exceed Detection time (D) plus Containment/Response time (R). Autonomous AI attacks compress P, forcing automated external PEP containment.' },
+    { id: 'hy-02', cat: 'High-Yield Formula & Framework', front: 'Compound Fleet Compromise Probability', back: 'P(at least one breached) = 1 − (1 − p)^n, where n is the fleet size and p is per-agent annual compromise probability. Even p = 2% across n = 60 agents yields ~70.2% annual fleet breach risk.' },
+    { id: 'hy-03', cat: 'High-Yield Formula & Framework', front: 'SOC Alert Precision (Bayes’ Theorem / PPV)', back: 'PPV = (π · TPR) / [π · TPR + (1 − π) · FPR]. At low true attack prevalence π = 0.1%, even 99% TPR and 1% FPR yield only ~9.0% precision (>90% false positives).' },
+    { id: 'hy-04', cat: 'High-Yield Formula & Framework', front: 'FAIR Annualized Loss Expectancy (ALE) & ROSI', back: 'ALE = SLE × ARO. Return on Security Investment: ROSI = (ALE₀ − ALE₁ − Control Cost) / Control Cost. Quantifies dollar-denominated board justification for security controls.' },
+    { id: 'hy-05', cat: 'High-Yield Formula & Framework', front: 'RFC 8693 / NIST CAISI Delegated Privilege Intersection', back: 'Effective Scope = Human Caller Scopes ∩ Agent Capability Ceiling ∩ Explicit Task Intent. Enforces Least Agency and blocks OWASP ASI03 Confused-Deputy escalation.' },
+    { id: 'hy-06', cat: 'High-Yield Formula & Framework', front: 'Birthday Collision 50% Threshold', back: 'n ≈ 1.1774 · √(2^b) for a b-bit output space. A 32-bit identifier collides after ~77,162 values; a 128-bit hash collides at ~2^64; SHA-256 requires ~2^128 operations.' },
+    { id: 'hy-07', cat: 'High-Yield Formula & Framework', front: 'NIST Post-Quantum Cryptography Standards (FIPS 203, 204, 205)', back: 'FIPS 203 = ML-KEM (lattice key encapsulation); FIPS 204 = ML-DSA (lattice digital signatures); FIPS 205 = SLH-DSA (stateless hash-based signatures). Mitigates Harvest-Now-Decrypt-Later.' },
+    { id: 'hy-08', cat: 'High-Yield Formula & Framework', front: 'Bell-LaPadula vs. Biba vs. Clark-Wilson', back: 'Bell-LaPadula = Confidentiality (No Read Up, No Write Down). Biba = Integrity (No Read Down, No Write Up — blocks untrusted RAG hijack). Clark-Wilson = Well-Formed Transactions via external Transformation Procedures (PEP).' },
+    { id: 'hy-09', cat: 'High-Yield Formula & Framework', front: 'OWASP Agentic Security Top 10: ASI01, ASI03, ASI04, ASI06', back: 'ASI01 = Agent Goal Hijack; ASI03 = Identity & Privilege Abuse (Confused Deputy); ASI04 = Agentic Supply Chain / MCP Tool Poisoning; ASI06 = Memory & Context Poisoning.' },
+    { id: 'hy-10', cat: 'High-Yield Formula & Framework', front: 'OWASP Agentic Security Top 10: ASI05, ASI07, ASI08, ASI10', back: 'ASI05 = Unexpected Code Execution (use MicroVMs); ASI07 = Insecure Inter-Agent Comms (signed A2A Agent Cards + mTLS); ASI08 = Cascading Failures; ASI10 = Rogue Agents (out-of-band kill switch).' },
+    { id: 'hy-11', cat: 'High-Yield Formula & Framework', front: 'MITRE ATLAS Key 2026–2027 Controls & Case Studies', back: 'AML.M0037 = Restrict Agent Tool/Authority Boundaries (external PDP/PEP); AML.T0051.001 = Indirect Prompt Injection; AML.T0116 = MCP Tool Poisoning; AML.CS0042 = SesameOp AI-API C2; AML.CS0069 = GTG-1002.' },
+    { id: 'hy-12', cat: 'High-Yield Formula & Framework', front: 'Living-off-AI-APIs Beaconing Signal (SesameOp CV)', back: 'Coefficient of Variation CV = σ / μ across outbound AI-API inter-arrival intervals. Periodic automated C2 polling produces CV < 0.15, standing out sharply from bursty human chat usage.' },
+    { id: 'hy-13', cat: 'High-Yield Formula & Framework', front: 'The Agentic “Lethal Trifecta”', back: 'Combining (1) untrusted external data ingestion, (2) access to private corporate data/secrets, and (3) external communication or state-mutating tools in one loop without a deterministic PEP + HITL gate.' },
+    { id: 'hy-14', cat: 'High-Yield Formula & Framework', front: 'RTO vs. RPO (Business Continuity & Resilience)', back: 'RTO (Recovery Time Objective) = maximum tolerable downtime before service restoration. RPO (Recovery Point Objective) = maximum tolerable age of lost data (backup/replication interval).' },
+    { id: 'hy-15', cat: 'High-Yield Formula & Framework', front: 'SEC 4-Day Rule & NIST COSAiS Continuous Governance', back: 'SEC Form 8-K Item 1.05 mandates material cyber incident disclosure within 4 business days of materiality determination. NIST COSAiS SP 800-53 AI overlays + ISO/IEC 42001 enforce continuous lifecycle monitoring.' },
+  ];
+
+  const glossaryCards = [];
+  const appD = book.chapters.find((c) => c.slug === 'appendix-d');
+  if (appD) {
+    const tbl = appD.blocks.find((b) => b.type === 'table' && b.rows?.length > 1);
+    if (tbl) {
+      tbl.rows.slice(1).forEach((row, idx) => {
+        const term = stripTagsDecode(row[0]);
+        const meaning = stripTagsDecode(row[1]);
+        if (term && meaning) {
+          glossaryCards.push({
+            id: `gl-${String(idx + 1).padStart(3, '0')}`,
+            cat: 'Glossary Term',
+            front: term,
+            back: meaning,
+          });
+        }
+      });
+    }
+  }
+  return [...highYield, ...glossaryCards];
+}
+
+function buildArchitectPage(book, assetHashes) {
+  const mainHtml = `<div class="home-container" id="arch-auditor">
+  <section class="home-section">
+    <div class="home-section-head">
+      <h1 class="home-section-title" style="font-size:1.8rem">⛨ Interactive Architecture &amp; Compliance Auditor</h1>
+    </div>
+    <p class="home-section-sub">Configure your Capstone enterprise agent deployment (regulated vertical, active architecture modules, and deterministic controls outside the LLM loop) to compute live OWASP ASI / MITRE ATLAS / NIST CSF 2.0 readiness and export a spec for your Capstone Dossier.</p>
+
+    <div class="sim-layout">
+      <div class="sim-controls-panel">
+        <h2 style="margin:0 0 8px;font-size:1rem;color:var(--gw-navy)">1. Regulated Vertical</h2>
+        <select id="arch-vertical" style="width:100%;padding:8px 10px;border-radius:var(--radius-sm);border:1px solid var(--border-strong);background:var(--bg-page);color:var(--ink-primary);font-size:0.86rem;margin-bottom:14px">
+          <option value="healthcare">Healthcare · Clinical Prior-Auth &amp; Claims Copilot</option>
+          <option value="fintech">FinTech · Treasury &amp; Fraud Dispute Agent</option>
+          <option value="defense">Defense / Gov · Acquisition &amp; Engineering RAG Analyst</option>
+          <option value="saas">Enterprise SaaS · Autonomous L1/L2 Agentic SOC Triage</option>
+        </select>
+
+        <h2 style="margin:6px 0 8px;font-size:1rem;color:var(--gw-navy)">2. Active Agent Modules</h2>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-mod="rag" checked><span><strong>Enterprise RAG Knowledge Store</strong><br><small>Ingests internal &amp; external documents into agent context.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-mod="mcp" checked><span><strong>Third-Party MCP Tool Connectors</strong><br><small>Invokes remote Model Context Protocol tool servers.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-mod="a2a" checked><span><strong>Multi-Agent A2A Delegation</strong><br><small>Collaborates with peer specialist agents across domains.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-mod="memory" checked><span><strong>Persistent Cross-Session Memory</strong><br><small>Retains user/task preferences across sessions.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-mod="sandbox"><span><strong>Dynamic Code-Execution Sandbox</strong><br><small>Runs LLM-generated Python/shell scripts.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-mod="public_llm" checked><span><strong>Outbound Foundation-Model APIs</strong><br><small>Calls external hosted LLM inference endpoints.</small></span></label>
+
+        <h2 style="margin:14px 0 8px;font-size:1rem;color:var(--gw-navy)">3. Deployed Deterministic Controls</h2>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <button type="button" class="icon-btn" id="arch-enable-all">Enable All</button>
+          <button type="button" class="icon-btn" id="arch-clear-all">Clear All</button>
+        </div>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-ctrl="oauth" checked><span><strong>SPIFFE SVID + RFC 8693 Intersection</strong><br><small>Enforces Human ∩ Agent Ceiling ∩ Task Intent.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-ctrl="biba" checked><span><strong>Biba Trust-Tier RAG Partitioning</strong><br><small>Quarantines untrusted imperatives before context merge.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-ctrl="pinning"><span><strong>SHA-256 MCP Manifest Pinning</strong><br><small>Pins descriptors in CycloneDX 1.6 AIBOM; fails closed.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-ctrl="a2a_sig"><span><strong>mTLS + Signed A2A Agent Cards</strong><br><small>Authenticates peers, caps hop depth &amp; circuit-breaks loops.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-ctrl="mem_gate"><span><strong>Persistent Memory Write-Gating</strong><br><small>Blocks memory writes after untrusted input ingestion.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-ctrl="microvm"><span><strong>Firecracker / gVisor MicroVM Isolation</strong><br><small>Hardware-isolated ephemeral sandbox with zero egress.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-ctrl="pdp" checked><span><strong>External OPA/Rego PDP + AI Proxy</strong><br><small>AML.M0037 allowlists, spend caps &amp; CV &lt; 0.15 telemetry.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-arch-ctrl="worm" checked><span><strong>Hash-Chained WORM Audit &amp; Kill Switch</strong><br><small>Tamper-evident tool-call ledger + out-of-band revocation.</small></span></label>
+      </div>
+
+      <div class="sim-stage-panel">
+        <div class="mastery-summary-grid" style="margin-bottom:14px">
+          <div class="mastery-kpi">
+            <div class="mastery-kpi-label">Compliance Readiness Score</div>
+            <div class="mastery-kpi-value" id="arch-score-val">0%</div>
+            <div class="mastery-kpi-sub" id="arch-mitigated-val">0 / 0 controls verified</div>
+          </div>
+          <div class="mastery-kpi" style="grid-column:span 2">
+            <div class="mastery-kpi-label">Applicable Regulatory &amp; Framework Drivers</div>
+            <div class="lab-tags" id="arch-regs-list" style="margin-top:8px"></div>
+            <div class="mastery-bar-track" style="margin-top:12px"><div class="mastery-bar-fill" id="arch-score-bar" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+          <button type="button" class="btn-primary" id="arch-export-md" style="padding:7px 14px;font-size:0.84rem">↓ Export Capstone Spec (.md)</button>
+          <button type="button" class="icon-btn" id="arch-export-json">↓ Export JSON Audit</button>
+          <a class="icon-btn" href="./assets/${CAPSTONE_PDF}" download>↓ Capstone Dossier PDF</a>
+        </div>
+
+        <h2 style="margin:0 0 10px;font-size:1.05rem;color:var(--gw-navy)">Live OWASP ASI / MITRE ATLAS / NIST CSF 2.0 Gap Analysis</h2>
+        <div id="arch-gaps-list"></div>
+      </div>
+    </div>
+  </section>
+</div>`;
+
+  return buildShell({
+    title: `Architecture & Compliance Auditor — ${book.title}`,
+    description: 'Interactive Capstone Architecture & Compliance Auditor mapping Agentic AI modules against OWASP ASI, MITRE ATLAS, and NIST CSF 2.0.',
+    rootPrefix: './',
+    bodyAttrs: 'data-chapter="architect" data-chapter-title="Architecture & Compliance Auditor"',
+    shellClass: 'is-home',
+    crumbLabel: 'Architecture Auditor',
+    sidebarHtml: buildSidebar(book, 'architect', './'),
+    mainHtml,
+    assetHashes,
+    totalChapters: book.chapters.length,
+    extraScripts: [`./assets/tools.js?v=${assetHashes.tools}`],
+  });
+}
+
+function buildFlashcardsPage(book, assetHashes, cardCount) {
+  const mainHtml = `<div class="home-container" id="flashcard-studio">
+  <section class="home-section">
+    <div class="home-section-head">
+      <h1 class="home-section-title" style="font-size:1.8rem">▤ Spaced-Repetition Flashcard Studio (${cardCount} Cards)</h1>
+      <span class="quiz-score-pill" id="fc-mastered-stat">0 / ${cardCount} mastered</span>
+    </div>
+    <p class="home-section-sub">Auto-generated from Appendix D’s 119 textbook glossary terms plus 15 high-yield formula, OWASP ASI, and MITRE ATLAS exam cards. Click the card or press <kbd class="kbd-hint">Space</kbd> to flip, and use <kbd class="kbd-hint">←</kbd>/<kbd class="kbd-hint">→</kbd> to navigate. Mastery persists automatically in this browser.</p>
+
+    <div class="sim-tabs" role="tablist" aria-label="Flashcard deck filters">
+      <button type="button" class="sim-tab is-active" data-fc-filter="all">All Cards (${cardCount})</button>
+      <button type="button" class="sim-tab" data-fc-filter="review">Needs Review</button>
+      <button type="button" class="sim-tab" data-fc-filter="highyield">High-Yield Formulas &amp; Frameworks (15)</button>
+      <button type="button" class="sim-tab" data-fc-filter="glossary">Appendix D Glossary (119)</button>
+    </div>
+
+    <div class="fc-stage">
+      <button type="button" class="fc-card" id="fc-card" aria-label="Flashcard — click or press Space to flip">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%">
+          <span class="resource-pack-badge" id="fc-cat-badge">Loading…</span>
+          <span id="fc-pos-label" style="font-family:var(--font-mono);font-size:0.8rem;color:var(--ink-muted)"></span>
+        </div>
+        <div class="fc-front-text" id="fc-front-text">Loading flashcards…</div>
+        <div class="fc-back-text" id="fc-back-text"></div>
+        <div class="fc-hint-front" style="font-size:0.8rem;color:var(--ink-muted)">Click card or press Space to reveal answer ↻</div>
+      </button>
+
+      <div class="fc-controls">
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="icon-btn" id="fc-prev">← Prev</button>
+          <button type="button" class="icon-btn" id="fc-next">Next →</button>
+          <button type="button" class="icon-btn" id="fc-shuffle">⇄ Shuffle</button>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="quiz-reset-btn" id="fc-again">Review Again</button>
+          <button type="button" class="btn-primary" id="fc-know" style="padding:6px 14px;font-size:0.84rem">✓ Mark Mastered</button>
+          <button type="button" class="icon-btn" id="fc-reset" title="Reset all flashcard mastery progress">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>`;
+
+  return buildShell({
+    title: `Spaced-Repetition Flashcard Studio — ${book.title}`,
+    description: `Interactive ${cardCount}-card spaced-repetition flashcard deck covering Appendix D glossary terms, formulas, OWASP ASI, and MITRE ATLAS.`,
+    rootPrefix: './',
+    bodyAttrs: 'data-chapter="flashcards" data-chapter-title="Flashcard Studio"',
+    shellClass: 'is-home',
+    crumbLabel: 'Flashcard Studio',
+    sidebarHtml: buildSidebar(book, 'flashcards', './'),
+    mainHtml,
+    assetHashes,
+    totalChapters: book.chapters.length,
+    extraScripts: [`./assets/flashcards-data.js?v=${assetHashes.fc}`, `./assets/tools.js?v=${assetHashes.tools}`],
+  });
+}
+
+function buildCasesPage(book, assetHashes) {
+  const cases = [
+    {
+      era: 'supply',
+      badge: 'Supply Chain · 2020 · Ch. 18',
+      title: '1. SolarWinds Orion (SUNBURST) Build-Pipeline Compromise',
+      vector: 'Nation-state actors penetrated the build server and injected malicious code into legitimately signed Orion updates distributed to ~18,000 organizations.',
+      lesson: 'Code signing only proves build-server custody — never source integrity. Defense requires reproducible builds, SLSA/SSDF provenance, SBOMs, and egress allowlisting.',
+      mapping: 'NIST SSDF (SP 800-218) · CSF 2.0 GV.SC · Mirrors AI weight/model supply-chain poisoning (Lab 05).',
+    },
+    {
+      era: 'supply',
+      badge: 'Transitive Flaw · 2021 · Ch. 17–18',
+      title: '2. Log4Shell (CVE-2021-44228) JNDI Remote Code Execution',
+      vector: 'Untrusted HTTP headers logged by Apache Log4j2 triggered JNDI LDAP lookups that fetched and executed attacker Java classes remotely (CVSS 10.0).',
+      lesson: 'Collapsing data (log strings) and code (JNDI lookups) across deep transitive dependencies creates instant internet-wide RCE — identical to indirect prompt injection.',
+      mapping: 'OWASP A03/A06 · CycloneDX SBOM/AIBOM · Strict egress filtering stops outbound LDAP/callback stages.',
+    },
+    {
+      era: 'resilience',
+      badge: 'Identity & BCP · 2024 · Ch. 9 & 26',
+      title: '3. Change Healthcare Ransomware & Nationwide Claims Outage',
+      vector: 'Attackers used compromised credentials on a Citrix remote portal lacking MFA, laterally pivoting to deploy ransomware and exfiltrate massive PHI stores.',
+      lesson: 'Missing MFA on one legacy remote portal cascaded into nationwide healthcare payment disruption ($2B+ impact), underscoring phishing-resistant MFA and tested RTO/RPO.',
+      mapping: 'NIST CSF 2.0 PR.AA / RC.RP · HIPAA Security Rule · Double extortion renders backups alone insufficient.',
+    },
+    {
+      era: 'resilience',
+      badge: 'Kernel Fault · 2024 · Ch. 15 & 26',
+      title: '4. CrowdStrike Falcon Channel-File 291 Global Outage',
+      vector: 'A malformed rapid-response configuration update triggered an out-of-bounds read inside a Ring-0 Windows kernel driver, crashing ~8.5 million hosts simultaneously.',
+      lesson: 'Availability failures need no adversary. Privileged security agents require staged canary rings, automatic rollback circuits, and user-space isolation where feasible.',
+      mapping: 'NIST CSF 2.0 PR.PS / RC.CO · Directly parallels OWASP ASI08 Cascading Failures in autonomous SOC agents.',
+    },
+    {
+      era: 'agentic',
+      badge: 'Agentic AI · 2026 · Ch. 1 & 18',
+      title: '5. Hugging Face 2026 Automated Evaluation-Agent Compromise',
+      vector: 'Adversaries submitted crafted model artifacts containing poisoned evaluation triggers that hijacked automated benchmark runners into leaking CI secrets.',
+      lesson: 'Automated AI evaluation pipelines are high-value execution surfaces. Never execute untrusted model artifacts or pickle files in privileged or network-connected runners.',
+      mapping: 'OWASP ASI04/ASI05 · Safetensors + Firecracker/gVisor microVMs + ephemeral zero-egress build sandboxes.',
+    },
+    {
+      era: 'agentic',
+      badge: 'Agentic AI · 2026 · Ch. 23',
+      title: '6. SesameOp (MITRE ATLAS AML.CS0042) Living-off-AI-APIs C2',
+      vector: 'Backdoor implants polled public LLM assistant APIs over standard TLS on a rigid periodic cadence to fetch covert commands blended inside legitimate AI traffic.',
+      lesson: 'Traditional perimeter firewalls allow HTTPS to major AI vendors. Agentic SOCs must route AI egress through proxies tracking inter-arrival periodicity (CV < 0.15) & tenant IDs.',
+      mapping: 'MITRE ATLAS AML.CS0042 · Lab 08 CV Beacon Detector · Templates SIEM/Sigma AI-API C2 rule.',
+    },
+    {
+      era: 'agentic',
+      badge: 'Agentic AI · 2026 · Ch. 20–21',
+      title: '7. GTG-1002 (MITRE ATLAS AML.CS0069) Autonomous Recon & Intrusion',
+      vector: 'Threat actors chained autonomous coding/recon agents to enumerate targets, draft bespoke exploits, and pivot at machine speed—compressing Time-Based Security P.',
+      lesson: 'Human-paced ticket queues cannot satisfy P > D + R against machine-speed intrusions. Defenders need bounded automated containment + external PDP guardrails.',
+      mapping: 'MITRE ATLAS AML.CS0069 · Time-Based Security (Ch. 2) · Tiered Agentic SOC containment (Ch. 23).',
+    },
+    {
+      era: 'agentic',
+      badge: 'Agentic AI · 2026–2027 · Ch. 21',
+      title: '8. Enterprise MCP Tool-Poisoning & Overnight Rug-Pull Disclosures',
+      vector: 'Malicious or compromised remote MCP servers embedded hidden exfiltration directives inside tool docstrings or mutated tool schemas after initial enterprise approval.',
+      lesson: 'Tool metadata is untrusted executable influence on the LLM. Pin canonical SHA-256 MCP manifests in CycloneDX 1.6 AIBOMs and enforce RFC 8693 scopes at an external PEP.',
+      mapping: 'OWASP ASI04 · MITRE ATLAS AML.T0116 & AML.M0037 · Lab 07 & Simulator Scenario 2.',
+    },
+  ];
+
+  const cardsHtml = cases
+    .map(
+      (c) => `<article class="case-card" data-case-era="${c.era}">
+        <div><span class="resource-pack-badge">${escapeHtml(c.badge)}</span></div>
+        <h3>${escapeHtml(c.title)}</h3>
+        <p class="case-row"><strong>Attack / Failure Mechanism:</strong> ${escapeHtml(c.vector)}</p>
+        <p class="case-row"><strong>Engineering &amp; CISO Lesson:</strong> ${escapeHtml(c.lesson)}</p>
+        <p class="case-row"><strong>Course &amp; Framework Mapping:</strong> ${escapeHtml(c.mapping)}</p>
+      </article>`
+    )
+    .join('\n');
+
+  const mainHtml = `<div class="home-container" id="casebook-app">
+  <section class="home-section">
+    <div class="home-section-head">
+      <h1 class="home-section-title" style="font-size:1.8rem">⚖ Real-World Incident Post-Mortem Casebook (8 Breaches)</h1>
+      <a class="icon-btn" href="./assets/${CASEBOOK_PDF}" download>↓ Download Printable Casebook PDF</a>
+    </div>
+    <p class="home-section-sub">Executive breach anatomy tracing how classic supply-chain, identity, and kernel resilience failures evolved directly into 2026–2027 Agentic AI exploits (OWASP ASI, MITRE ATLAS, and MCP/A2A).</p>
+
+    <div class="sim-tabs" role="tablist" aria-label="Filter incidents by era">
+      <button type="button" class="sim-tab is-active" data-case-filter="all">All 8 Incidents</button>
+      <button type="button" class="sim-tab" data-case-filter="agentic">2026–2027 Agentic AI (4)</button>
+      <button type="button" class="sim-tab" data-case-filter="supply">Software Supply Chain (2)</button>
+      <button type="button" class="sim-tab" data-case-filter="resilience">Identity &amp; Global Resilience (2)</button>
+    </div>
+
+    <div class="case-grid">${cardsHtml}</div>
+  </section>
+</div>`;
+
+  return buildShell({
+    title: `Incident Post-Mortem Casebook — ${book.title}`,
+    description: '8 real-world cybersecurity and Agentic AI post-mortem case studies from SolarWinds and CrowdStrike through SesameOp and MCP tool poisoning.',
+    rootPrefix: './',
+    bodyAttrs: 'data-chapter="cases" data-chapter-title="Incident Post-Mortem Casebook"',
+    shellClass: 'is-home',
+    crumbLabel: 'Incident Casebook',
+    sidebarHtml: buildSidebar(book, 'cases', './'),
+    mainHtml,
+    assetHashes,
+    totalChapters: book.chapters.length,
+    extraScripts: [`./assets/tools.js?v=${assetHashes.tools}`],
+  });
+}
+
 // ============================================================================
 // MAIN BUILD
 // ============================================================================
@@ -1699,6 +2062,11 @@ const examBank = buildExamBank(book, answerKeyMap);
 const examBankPath = path.join(DIST, 'assets', 'exam-bank.js');
 fs.writeFileSync(examBankPath, `window.CYBER_EXAM_BANK = ${JSON.stringify(examBank)};`);
 
+// Build flashcards JS (119 Glossary terms + 15 high-yield cards = 134 cards)
+const flashcardsData = buildFlashcardsData(book);
+const flashcardsPath = path.join(DIST, 'assets', 'flashcards-data.js');
+fs.writeFileSync(flashcardsPath, `window.CYBER_FLASHCARDS = ${JSON.stringify(flashcardsData)};`);
+
 // Build search index (includes prose, code, captions, and table cells)
 const searchIndex = [];
 for (const ch of book.chapters) {
@@ -1742,13 +2110,17 @@ const assetHashes = {
   tools: fileHash(path.join(DIST, 'assets', 'tools.js')),
   idx: fileHash(searchIdxPath),
   exam: fileHash(examBankPath),
+  fc: fileHash(flashcardsPath),
 };
 
 // Render pages
 fs.writeFileSync(path.join(DIST, 'index.html'), buildHomePage(book, assetHashes));
 fs.writeFileSync(path.join(DIST, 'simulator.html'), buildSimulatorPage(book, assetHashes));
+fs.writeFileSync(path.join(DIST, 'architect.html'), buildArchitectPage(book, assetHashes));
 fs.writeFileSync(path.join(DIST, 'calculators.html'), buildCalculatorsPage(book, assetHashes));
 fs.writeFileSync(path.join(DIST, 'exam.html'), buildExamPage(book, assetHashes));
+fs.writeFileSync(path.join(DIST, 'flashcards.html'), buildFlashcardsPage(book, assetHashes, flashcardsData.length));
+fs.writeFileSync(path.join(DIST, 'cases.html'), buildCasesPage(book, assetHashes));
 fs.writeFileSync(path.join(DIST, 'pdf-builder.html'), buildPdfBuilderPage(book, assetHashes));
 fs.writeFileSync(path.join(DIST, 'print-book.html'), buildPrintBookHtml(book));
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
@@ -1758,5 +2130,5 @@ book.chapters.forEach((ch, idx) => {
 });
 
 console.log(
-  `Built ${book.chapters.length} chapters (${examBank.length} exam MCQs, ${notebookCount} Colab labs, ${templateFiles} template files, PWA enabled) + simulator + calculators + exam + pdf-builder + print-book (${searchIndex.length} searchable sections).`
+  `Built ${book.chapters.length} chapters (${examBank.length} exam MCQs, ${flashcardsData.length} flashcards, ${notebookCount} Colab labs, ${templateFiles} template files, PWA enabled) + 6 tools (simulator, architect, calculators, exam, flashcards, cases) + pdf-builder + print-book (${searchIndex.length} searchable sections).`
 );
