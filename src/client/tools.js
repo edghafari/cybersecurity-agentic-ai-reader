@@ -833,4 +833,122 @@
       });
     });
   }
+
+  /* ========================================================================
+     7. INTERACTIVE DEFENSIVE VERIFICATION SANDBOX (ctf.html)
+     ======================================================================== */
+  const ctfRoot = document.getElementById('ctf-sandbox');
+  if (ctfRoot) {
+    const CTF_KEY = 'cyber_ai_ctf';
+    const cards = [...ctfRoot.querySelectorAll('[data-ctf-id]')];
+    const scoreEl = document.getElementById('ctf-score-pill');
+    const badgeEl = document.getElementById('ctf-completion-badge');
+
+    function loadCtf() {
+      try { return JSON.parse(localStorage.getItem(CTF_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveCtf(obj) {
+      try { localStorage.setItem(CTF_KEY, JSON.stringify(obj)); } catch {}
+    }
+
+    function updateSummary() {
+      const state = loadCtf();
+      const solved = cards.filter((c) => state[c.dataset.ctfId] === true).length;
+      if (scoreEl) scoreEl.textContent = `${solved} / ${cards.length} missions verified`;
+      if (badgeEl) badgeEl.hidden = solved < cards.length;
+    }
+
+    cards.forEach((card) => {
+      const id = card.dataset.ctfId;
+      const ans = card.dataset.ctfAnswer;
+      const fb = card.querySelector('.ctf-feedback');
+      const okMsg = card.dataset.ctfOk || 'Verified!';
+      const badMsg = card.dataset.ctfBad || 'Not quite — inspect the trust boundary or telemetry artifact again.';
+      const state = loadCtf();
+
+      if (state[id] === true) {
+        card.classList.add('is-solved');
+        if (fb) {
+          fb.hidden = false;
+          fb.className = 'ctf-feedback is-correct';
+          fb.textContent = `✓ VERIFIED — ${okMsg}`;
+        }
+      }
+
+      card.querySelectorAll('[data-ctf-opt]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const picked = btn.dataset.ctfOpt;
+          card.querySelectorAll('[data-ctf-opt]').forEach((b) => b.classList.remove('is-selected-ok', 'is-selected-bad'));
+          if (picked === ans) {
+            btn.classList.add('is-selected-ok');
+            card.classList.add('is-solved');
+            const cur = loadCtf();
+            cur[id] = true;
+            saveCtf(cur);
+            if (fb) {
+              fb.hidden = false;
+              fb.className = 'ctf-feedback is-correct';
+              fb.textContent = `✓ VERIFIED — ${okMsg}`;
+            }
+          } else {
+            btn.classList.add('is-selected-bad');
+            if (fb) {
+              fb.hidden = false;
+              fb.className = 'ctf-feedback is-wrong';
+              fb.textContent = `✕ RETRY — ${badMsg}`;
+            }
+          }
+          updateSummary();
+        });
+      });
+    });
+
+    document.getElementById('ctf-reset-btn')?.addEventListener('click', () => {
+      saveCtf({});
+      cards.forEach((card) => {
+        card.classList.remove('is-solved');
+        card.querySelectorAll('[data-ctf-opt]').forEach((b) => b.classList.remove('is-selected-ok', 'is-selected-bad'));
+        const fb = card.querySelector('.ctf-feedback');
+        if (fb) { fb.hidden = true; fb.textContent = ''; }
+      });
+      updateSummary();
+    });
+
+    updateSummary();
+  }
+
+  /* ========================================================================
+     8. OWASP ASI x MITRE ATLAS COVERAGE MATRIX FILTER (matrix.html)
+     ======================================================================== */
+  const matrixRoot = document.getElementById('coverage-matrix');
+  if (matrixRoot) {
+    const rows = [...matrixRoot.querySelectorAll('tbody tr[data-matrix-cat]')];
+    const btns = [...matrixRoot.querySelectorAll('[data-matrix-filter]')];
+    const searchEl = document.getElementById('matrix-search');
+    const countEl = document.getElementById('matrix-count');
+    let activeCat = 'all';
+
+    function applyMatrixFilter() {
+      const q = (searchEl?.value || '').trim().toLowerCase();
+      let visible = 0;
+      rows.forEach((tr) => {
+        const catOk = activeCat === 'all' || tr.dataset.matrixCat === activeCat;
+        const txtOk = !q || tr.textContent.toLowerCase().includes(q);
+        const show = catOk && txtOk;
+        tr.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (countEl) countEl.textContent = `Showing ${visible} of ${rows.length} threat controls`;
+    }
+
+    btns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.dataset.matrixFilter;
+        btns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        applyMatrixFilter();
+      });
+    });
+    searchEl?.addEventListener('input', applyMatrixFilter);
+    applyMatrixFilter();
+  }
 })();

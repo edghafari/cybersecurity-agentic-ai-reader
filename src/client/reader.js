@@ -499,6 +499,94 @@
       });
     }
 
+    const certNameInput = document.getElementById('cert-student-name');
+    const certBtn = document.getElementById('btn-print-certificate');
+    if (certNameInput) {
+      try { certNameInput.value = localStorage.getItem('cyber_ai_student_name') || ''; } catch {}
+      certNameInput.addEventListener('input', () => {
+        try { localStorage.setItem('cyber_ai_student_name', certNameInput.value.trim()); } catch {}
+      });
+    }
+    if (certBtn) {
+      certBtn.addEventListener('click', () => {
+        const studentName = (certNameInput?.value || '').trim() || 'GWU EMSE 6540 Graduate Scholar';
+        const allScores = readJson(STORAGE.quizScores, {});
+        const completed = new Set(readJson(STORAGE.completed, []));
+        const fcProg = readJson('cyber_ai_flashcards', {});
+        const ctfProg = readJson('cyber_ai_ctf', {});
+
+        let quizCorrect = 0;
+        let quizAnswered = 0;
+        for (let i = 1; i <= 30; i += 1) {
+          const chRec = allScores['ch' + String(i).padStart(2, '0')] || {};
+          Object.values(chRec).forEach((entry) => {
+            if (entry && entry.selected) {
+              quizAnswered += 1;
+              if (entry.correct) quizCorrect += 1;
+            }
+          });
+        }
+        let chaptersDone = 0;
+        for (let i = 1; i <= 30; i += 1) {
+          if (completed.has('ch' + String(i).padStart(2, '0'))) chaptersDone += 1;
+        }
+        const fcMastered = Object.values(fcProg).filter((v) => v === 'mastered').length;
+        const ctfSolved = Object.values(ctfProg).filter((v) => v === true).length;
+        const dateStr = new Date().toISOString().slice(0, 10);
+        const rawCode = `${studentName}|${quizCorrect}|${chaptersDone}|${fcMastered}|${ctfSolved}|${dateStr}`;
+        let h = 2166136261;
+        for (let i = 0; i < rawCode.length; i += 1) {
+          h ^= rawCode.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        const verifyId = 'EMSE6540-' + (h >>> 0).toString(16).toUpperCase().padStart(8, '0');
+        const safeName = studentName.replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+        const certHtml = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>EMSE 6540 Mastery Transcript — ${safeName}</title>
+<style>
+  @page { size: landscape; margin: 0.45in; }
+  body { font-family: Georgia, serif; background: #FAF8F3; color: #0F172A; margin: 0; padding: 28px; display: flex; justify-content: center; }
+  .cert { width: 960px; background: #FFF; border: 6px double #033C5A; outline: 2px solid #AA9868; outline-offset: -14px; padding: 42px 54px; box-sizing: border-box; text-align: center; }
+  .kicker { font-family: system-ui, sans-serif; font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; color: #0B5D6B; font-weight: 700; }
+  h1 { font-size: 34px; color: #033C5A; margin: 10px 0 6px; }
+  .sub { font-family: system-ui, sans-serif; color: #475569; font-size: 14px; margin: 0 0 22px; }
+  .name { font-size: 30px; color: #033C5A; border-bottom: 2px solid #AA9868; display: inline-block; padding: 4px 28px 6px; margin: 6px 0 18px; }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0 26px; font-family: system-ui, sans-serif; }
+  .kpi { background: #F8FAFC; border: 1px solid #CBD5E1; border-top: 3px solid #0B5D6B; border-radius: 6px; padding: 14px 10px; }
+  .kpi-num { font-size: 22px; font-weight: 800; color: #033C5A; }
+  .kpi-lbl { font-size: 11px; color: #475569; text-transform: uppercase; letter-spacing: 0.05em; margin-top: 4px; }
+  .foot { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 26px; font-family: system-ui, sans-serif; font-size: 12px; color: #475569; border-top: 1px solid #E2E8F0; padding-top: 14px; text-align: left; }
+  .no-print { margin-top: 18px; }
+  .btn { background: #033C5A; color: #FFF; border: none; border-radius: 6px; padding: 10px 20px; font-weight: 700; cursor: pointer; font-size: 14px; }
+  @media print { body { background: #FFF; padding: 0; } .no-print { display: none !important; } }
+</style></head><body><div class="cert">
+  <div class="kicker">GWU SEAS · EMSE 6540 · Interactive Graduate Reader Transcript</div>
+  <h1>Certificate of Course Mastery Progress</h1>
+  <p class="sub">Principles of Cybersecurity in the Age of Agentic AI (Revised Edition, January 2027)</p>
+  <div class="name">${safeName}</div>
+  <p style="max-width:680px;margin:0 auto;font-size:15px;line-height:1.55">Verified self-paced engineering &amp; assessment progress recorded in the interactive graduate textbook reader covering NIST CSF 2.0, FIPS 203/204 PQC, Zero Trust, OWASP ASI01–10, MITRE ATLAS, and FAIR Quantitative Risk.</p>
+  <div class="grid">
+    <div class="kpi"><div class="kpi-num">${quizCorrect} / 120</div><div class="kpi-lbl">MCQs Verified (${quizAnswered} attempted)</div></div>
+    <div class="kpi"><div class="kpi-num">${chaptersDone} / 30</div><div class="kpi-lbl">Chapters Completed</div></div>
+    <div class="kpi"><div class="kpi-num">${fcMastered} / 134</div><div class="kpi-lbl">Flashcards Mastered</div></div>
+    <div class="kpi"><div class="kpi-num">${ctfSolved} / 6</div><div class="kpi-lbl">Defense Missions Verified</div></div>
+  </div>
+  <div class="foot">
+    <div><strong>Dr. Edward H. Ghafari</strong><br>Principles of Cybersecurity in the Age of Agentic AI</div>
+    <div style="text-align:right">Issued: ${dateStr}<br>Verification ID: <code>${verifyId}</code></div>
+  </div>
+  <div class="no-print"><button class="btn" onclick="window.print()">⎙ Print / Save as PDF</button></div>
+</div></body></html>`;
+
+        const w = window.open('', '_blank');
+        if (w) {
+          w.document.open();
+          w.document.write(certHtml);
+          w.document.close();
+        }
+      });
+    }
+
     renderMasteryDashboard();
   }
 

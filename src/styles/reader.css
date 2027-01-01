@@ -3456,6 +3456,108 @@ img, svg, video, iframe {
 .case-row { font-size: 0.86rem; line-height: 1.5; color: var(--ink-secondary); margin: 0; }
 .case-row strong { color: var(--ink-primary); }
 
+/* Defensive Verification Sandbox (ctf.html) */
+.ctf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 18px;
+  margin-top: 16px;
+}
+.ctf-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-top: 4px solid var(--gw-navy);
+  border-radius: var(--radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ctf-card.is-solved { border-top-color: var(--gw-teal); }
+.ctf-card h3 { margin: 2px 0 0; font-size: 1.02rem; color: var(--gw-navy); }
+.ctf-artifact {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.77rem;
+  line-height: 1.48;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  color: var(--ink-primary);
+}
+.ctf-opts { display: flex; flex-direction: column; gap: 7px; }
+.ctf-opt-btn {
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.ctf-opt-btn:hover { border-color: var(--gw-teal); background: var(--bg-subtle); }
+.ctf-opt-btn.is-selected-ok { border-color: var(--gw-teal); background: rgba(11, 93, 107, 0.12); font-weight: 600; }
+.ctf-opt-btn.is-selected-bad { border-color: #B91C1C; background: rgba(185, 28, 28, 0.08); }
+.ctf-feedback {
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+.ctf-feedback.is-correct { background: rgba(11, 93, 107, 0.11); border-left: 3px solid var(--gw-teal); color: var(--ink-primary); }
+.ctf-feedback.is-wrong { background: rgba(185, 28, 28, 0.09); border-left: 3px solid #B91C1C; color: var(--ink-primary); }
+
+/* Coverage Matrix & Certificate Controls */
+.matrix-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 14px;
+}
+.matrix-pill-link {
+  display: inline-block;
+  margin: 2px 4px 2px 0;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--gw-teal);
+  text-decoration: none;
+  font-weight: 600;
+}
+.matrix-pill-link:hover { background: var(--gw-teal); color: #FFF; border-color: var(--gw-teal); }
+.cert-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.cert-name-input {
+  flex: 1 1 240px;
+  max-width: 340px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-page);
+  color: var(--ink-primary);
+  font-size: 0.88rem;
+}
+
 
 
 
