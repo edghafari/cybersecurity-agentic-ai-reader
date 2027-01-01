@@ -425,6 +425,10 @@ function buildSidebar(book, activeSlug, rootPrefix) {
     <span class="nav-item-num">⌂</span>
     <span class="nav-item-title">Book Overview &amp; Contents</span>
   </a>
+  <a class="nav-item-link${activeSlug === 'visualizers' ? ' is-current' : ''}" href="${rootPrefix}visualizers.html">
+    <span class="nav-item-num">◈</span>
+    <span class="nav-item-title">Visualizer Studio (10)</span>
+  </a>
   <a class="nav-item-link${activeSlug === 'simulator' ? ' is-current' : ''}" href="${rootPrefix}simulator.html">
     <span class="nav-item-num">⚡</span>
     <span class="nav-item-title">Attack &amp; Defense Simulator</span>
@@ -768,9 +772,14 @@ function buildHomePage(book, assetHashes) {
 
   <section class="home-section" id="interactive-tools">
     <div class="home-section-head">
-      <h2 class="home-section-title">Interactive In-Browser Engineering &amp; Study Tools (8)</h2>
+      <h2 class="home-section-title">Interactive In-Browser Engineering &amp; Study Tools (9)</h2>
     </div>
     <div class="tools-launch-grid">
+      <a class="tool-launch-card" href="./visualizers.html">
+        <span class="tool-launch-kicker">◈ Live SVG Diagrams</span>
+        <strong>Cybersecurity &amp; Agentic Visualizer Studio (10 Labs)</strong>
+        <span>Interactive sliders &amp; live SVGs for P &gt; D+R, Agentic Prompt Injection, Grover Entropy, PQC MTU, Zero Trust, MicroVM, SBOM, SOC Bayes, RPO/RTO &amp; FAIR — also embedded inside all 30 chapters.</span>
+      </a>
       <a class="tool-launch-card" href="./simulator.html">
         <span class="tool-launch-kicker">⚡ Zero-Install Sandbox</span>
         <strong>Agentic Attack &amp; Defense Simulator</strong>
@@ -1000,11 +1009,15 @@ function buildChapterPage(book, ch, index, assetHashes, answerKeyMap) {
   const lab = CHAPTER_LABS[ch.slug] || null;
   const answerKey = !ch.isAppendix ? answerKeyMap.get(ch.chapNum) || null : null;
 
+  const hasViz = /^ch\d{2}$/.test(ch.slug);
   const tocVideoItem = video
     ? `<li><a class="toc-link toc-link-video" href="#chapter-video">▶ Chapter Video (${escapeHtml(video.duration)})</a></li>\n`
     : '';
   const tocLabItem = lab
     ? `<li><a class="toc-link toc-link-lab" href="#chapter-lab">⌘ Colab Lab ${String(lab.num).padStart(2, '0')}</a></li>\n`
+    : '';
+  const tocVizItem = hasViz
+    ? `<li><a class="toc-link toc-link-viz" href="#chapter-visualizer">◈ Interactive Visualizer</a></li>\n`
     : '';
   const tocQuizItem = answerKey
     ? `\n<li><a class="toc-link toc-link-quiz" href="#chapter-quiz">✓ Interactive Self-Check (4)</a></li>`
@@ -1013,6 +1026,7 @@ function buildChapterPage(book, ch, index, assetHashes, answerKeyMap) {
   const tocLinks =
     tocVideoItem +
     tocLabItem +
+    tocVizItem +
     ch.sections
       .filter((s) => s.level === 2)
       .map((s) => `<li><a class="toc-link" href="#${escapeHtml(s.id)}">${escapeHtml(s.title)}</a></li>`)
@@ -1029,6 +1043,22 @@ function buildChapterPage(book, ch, index, assetHashes, answerKeyMap) {
   const bodyHtml = renderChapterBody(ch, answerKey, '../assets/figures/');
   const videoCardHtml = buildChapterVideoCard(ch, video);
   const labCardHtml = buildChapterLabCard(ch, lab);
+  const vizCardHtml = hasViz
+    ? `<section class="chapter-viz-card no-print" id="chapter-visualizer" data-chapter-viz="${ch.slug}" aria-label="Interactive chapter visualizer">
+  <div class="chapter-viz-header">
+    <div class="chapter-viz-header-main">
+      <span class="chapter-viz-badge">◈ Interactive Visualizer</span>
+      <span class="chapter-viz-title">Loading interactive lab…</span>
+    </div>
+    <div class="chapter-viz-actions">
+      <a class="chapter-viz-studio-btn" href="../visualizers.html">All 10 Labs ↗</a>
+      <button type="button" class="chapter-viz-toggle-btn" data-viz-toggle aria-expanded="true">Hide</button>
+    </div>
+  </div>
+  <p class="chapter-viz-sub"></p>
+  <div class="chapter-viz-body"></div>
+</section>`
+    : '';
   const printVideoHtml = video
     ? `<div class="print-only-video-link"><strong>▶ Chapter ${ch.chapNum} Video (${escapeHtml(video.duration)}):</strong> ${escapeHtml(video.title)} — <a href="${escapeHtml(`https://www.youtube.com/watch?v=${video.id}&list=${YOUTUBE_PLAYLIST_ID}&index=${video.index}`)}">https://youtu.be/${escapeHtml(video.id)}</a></div>`
     : '';
@@ -1054,12 +1084,14 @@ function buildChapterPage(book, ch, index, assetHashes, answerKeyMap) {
       <div class="chapter-actions no-print">
         <button type="button" class="icon-btn" data-complete-toggle>Mark chapter complete</button>
         <button type="button" class="icon-btn" data-bookmark-toggle>☆ Bookmark chapter</button>
+        ${hasViz ? '<a class="icon-btn" href="#chapter-visualizer">◈ Visualizer</a>' : ''}
         <button type="button" class="icon-btn" data-print-pdf title="Save or print just this chapter as a clean PDF">⎙ Save Chapter PDF</button>
         <a class="icon-btn" href="../assets/${PDF_FILENAME}" download>↓ Full Book PDF</a>
       </div>
     </header>
     ${videoCardHtml}
     ${labCardHtml}
+    ${vizCardHtml}
     ${printVideoHtml}
     <div class="reader-body">${bodyHtml}</div>
     ${pagerHtml}
@@ -1076,6 +1108,41 @@ function buildChapterPage(book, ch, index, assetHashes, answerKeyMap) {
     tocHtml,
     assetHashes,
     totalChapters: book.chapters.length,
+    extraScripts: hasViz ? [`../assets/visualizers.js?v=${assetHashes.viz}`] : [],
+  });
+}
+
+function buildVisualizersPage(book, assetHashes) {
+  const mainHtml = `<div class="home-container" id="viz-studio">
+  <section class="home-section">
+    <div class="home-section-head">
+      <h1 class="home-section-title" style="font-size:1.8rem">◈ Cybersecurity &amp; Agentic AI Visualizer Studio (10 Live SVG Labs)</h1>
+    </div>
+    <p class="home-section-sub">Explore security engineering, cryptography, Zero Trust, agentic defense boundaries, SOC base rates, and FAIR risk economics interactively — every visualizer below is also embedded directly inside its matching chapters (Ch. 1–30).</p>
+    <div class="sim-tabs" role="tablist" aria-label="Filter security visualizers by domain" style="margin-bottom:16px">
+      <button type="button" class="sim-tab is-active" data-viz-filter="all">All 10 Labs (Ch. 1–30)</button>
+      <button type="button" class="sim-tab" data-viz-filter="foundations">Foundations &amp; Time (1)</button>
+      <button type="button" class="sim-tab" data-viz-filter="agentic">Agentic AI &amp; Supply Chain (2)</button>
+      <button type="button" class="sim-tab" data-viz-filter="crypto">Crypto &amp; PQC PKI (2)</button>
+      <button type="button" class="sim-tab" data-viz-filter="infra">Zero Trust &amp; Cloud/Container (2)</button>
+      <button type="button" class="sim-tab" data-viz-filter="ops">SOC &amp; Incident Resilience (2)</button>
+      <button type="button" class="sim-tab" data-viz-filter="gov">FAIR Risk &amp; Governance (1)</button>
+    </div>
+    <div class="calc-grid" id="viz-studio-grid"></div>
+  </section>
+</div>`;
+  return buildShell({
+    title: `Visualizer Studio (10 Labs) — ${book.title}`,
+    description: 'Interactive in-browser SVG security and agentic AI visualizers covering all 30 chapters of Principles of Cybersecurity in the Age of Agentic AI.',
+    rootPrefix: './',
+    bodyAttrs: 'data-chapter="visualizers" data-chapter-title="Visualizer Studio"',
+    shellClass: 'is-home',
+    crumbLabel: 'Visualizer Studio (10)',
+    sidebarHtml: buildSidebar(book, 'visualizers', './'),
+    mainHtml,
+    assetHashes,
+    totalChapters: book.chapters.length,
+    extraScripts: [`./assets/visualizers.js?v=${assetHashes.viz}`],
   });
 }
 
@@ -2349,6 +2416,7 @@ copyDirSync(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
 fs.copyFileSync(path.join(SRC, 'styles', 'reader.css'), path.join(DIST, 'assets', 'reader.css'));
 fs.copyFileSync(path.join(SRC, 'client', 'reader.js'), path.join(DIST, 'assets', 'reader.js'));
 fs.copyFileSync(path.join(SRC, 'client', 'tools.js'), path.join(DIST, 'assets', 'tools.js'));
+fs.copyFileSync(path.join(SRC, 'client', 'visualizers.js'), path.join(DIST, 'assets', 'visualizers.js'));
 
 // Emit PWA manifest, service worker & SVG icon
 if (fs.existsSync(PWA_DIR)) {
@@ -2455,6 +2523,7 @@ const assetHashes = {
   css: fileHash(path.join(DIST, 'assets', 'reader.css')),
   js: fileHash(path.join(DIST, 'assets', 'reader.js')),
   tools: fileHash(path.join(DIST, 'assets', 'tools.js')),
+  viz: fileHash(path.join(DIST, 'assets', 'visualizers.js')),
   idx: fileHash(searchIdxPath),
   exam: fileHash(examBankPath),
   fc: fileHash(flashcardsPath),
@@ -2462,6 +2531,7 @@ const assetHashes = {
 
 // Render pages
 fs.writeFileSync(path.join(DIST, 'index.html'), buildHomePage(book, assetHashes));
+fs.writeFileSync(path.join(DIST, 'visualizers.html'), buildVisualizersPage(book, assetHashes));
 fs.writeFileSync(path.join(DIST, 'simulator.html'), buildSimulatorPage(book, assetHashes));
 fs.writeFileSync(path.join(DIST, 'architect.html'), buildArchitectPage(book, assetHashes));
 fs.writeFileSync(path.join(DIST, 'calculators.html'), buildCalculatorsPage(book, assetHashes));

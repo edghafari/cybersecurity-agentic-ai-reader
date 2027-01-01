@@ -48,7 +48,7 @@ def check_book_and_data():
 
 def check_internal_links():
     expected_pages = [
-        'index.html', 'simulator.html', 'architect.html', 'ctf.html', 'matrix.html',
+        'index.html', 'visualizers.html', 'simulator.html', 'architect.html', 'ctf.html', 'matrix.html',
         'calculators.html', 'exam.html', 'flashcards.html', 'cases.html', 'pdf-builder.html', 'print-book.html',
     ]
     for pg in expected_pages:
