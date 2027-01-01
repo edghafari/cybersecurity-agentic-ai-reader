@@ -3451,6 +3451,7 @@ img, svg, video, iframe {
   gap: 10px;
 }
 .case-card[data-case-era="agentic"] { border-top-color: var(--gw-teal); }
+.case-card[hidden], [hidden] { display: none !important; }
 .case-card h3 { margin: 2px 0 0; font-size: 1.04rem; color: var(--gw-navy); }
 .case-row { font-size: 0.86rem; line-height: 1.5; color: var(--ink-secondary); margin: 0; }
 .case-row strong { color: var(--ink-primary); }
