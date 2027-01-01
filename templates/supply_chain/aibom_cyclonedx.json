@@ -1,0 +1,59 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2027-01-01T12:00:00Z",
+    "component": {
+      "type": "application",
+      "name": "enterprise-soc-triage-agent",
+      "version": "2027.01.0",
+      "description": "Production Agentic AI System with pinned model weights, system prompt, and MCP tool manifests."
+    }
+  },
+  "components": [
+    {
+      "type": "machine-learning-model",
+      "name": "soc-triage-7b-safetensors",
+      "version": "2027.01.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "REPLACE_WITH_ACTUAL_WEIGHTS_SHA256_HEX"
+        }
+      ],
+      "properties": [
+        { "name": "ai:serialization_format", "value": "safetensors" },
+        { "name": "ai:pickle_prohibited", "value": "true" },
+        { "name": "ai:nist_rmf_profile", "value": "NIST-AI-600-1-Agentic" }
+      ]
+    },
+    {
+      "type": "data",
+      "name": "system-prompt-soc-triage.txt",
+      "version": "1.4.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "REPLACE_WITH_SYSTEM_PROMPT_SHA256_HEX"
+        }
+      ]
+    },
+    {
+      "type": "service",
+      "name": "mcp-siem-readonly-connector",
+      "version": "2.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "REPLACE_WITH_PINNED_MCP_DESCRIPTOR_SHA256_HEX"
+        }
+      ],
+      "properties": [
+        { "name": "mcp:capability_mode", "value": "read-only" },
+        { "name": "mcp:egress_allowlist", "value": "siem.internal.corp" },
+        { "name": "atlas:mitigation", "value": "AML.M0037" }
+      ]
+    }
+  ]
+}

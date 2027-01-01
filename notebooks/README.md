@@ -3,7 +3,7 @@
 **Course:** EMSE 6540 — Management of Information and Systems Security  
 **Textbook:** *Principles of Cybersecurity in the Age of Agentic AI* (Dr. Edward H. Ghafari, Revised Edition, January 2027)  
 
-All 10 notebooks require **zero API keys** and run end-to-end in Google Colab or local Python 3 (`cryptography`, `numpy`, `matplotlib`).
+All 11 notebooks require **zero API keys** and run end-to-end in Google Colab or local Python 3 (`cryptography`, `numpy`, `matplotlib`).
 
 | Lab | Part & Chapter | Topic | Colab Link |
 |---|---|---|---|
@@ -17,3 +17,4 @@ All 10 notebooks require **zero API keys** and run end-to-end in Google Colab or
 | Lab 08 | Ch23 | Lab 08 · Agentic SOC Analytics: Detecting Scope Drift & Living-off-AI-APIs C2 | [Open in Colab](https://colab.research.google.com/github/edghafari/cybersecurity-agentic-ai-reader/blob/main/notebooks/Lab08_Ch23_Agentic_SOC_Scope_Drift_C2.ipynb) |
 | Lab 09 | Ch25 | Lab 09 · Tamper-Evident Agent Audit Logs & Incident Timeline Reconstruction | [Open in Colab](https://colab.research.google.com/github/edghafari/cybersecurity-agentic-ai-reader/blob/main/notebooks/Lab09_Ch25_Agent_Tool_Call_Forensics.ipynb) |
 | Lab 10 | Ch27 | Lab 10 · Quantitative Cyber Risk: FAIR Monte Carlo, Compound Exposure & Base Rates | [Open in Colab](https://colab.research.google.com/github/edghafari/cybersecurity-agentic-ai-reader/blob/main/notebooks/Lab10_Ch27_Quantitative_Cyber_Risk_FAIR_MonteCarlo.ipynb) |
+| Lab 11 | Ch21 / Capstone | Lab 11 · Capstone Workshop: Hardening Meridian's Enterprise Agent (6 Defensive Milestones) | [Open in Colab](https://colab.research.google.com/github/edghafari/cybersecurity-agentic-ai-reader/blob/main/notebooks/Lab11_Ch21_Enterprise_Agent_Hardening_Workshop.ipynb) |

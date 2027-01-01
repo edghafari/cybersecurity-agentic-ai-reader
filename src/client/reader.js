@@ -540,6 +540,13 @@
     applyGlossaryFilter();
   }
 
+  /* ---------- Offline PWA Service Worker Registration ---------- */
+  if ('serviceWorker' in navigator && /^https?:/.test(window.location.protocol)) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register(`${rootPrefix}sw.js`).catch(() => {});
+    });
+  }
+
   /* ---------- Keyboard Shortcuts ---------- */
   document.addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {

@@ -9,14 +9,19 @@ const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
 const NOTEBOOKS_DIR = path.join(ROOT, 'notebooks');
+const TEMPLATES_DIR = path.join(ROOT, 'templates');
+const PWA_DIR = path.join(SRC, 'pwa');
 
 const GITHUB_REPO = 'edghafari/cybersecurity-agentic-ai-reader';
 const GITHUB_BRANCH = 'main';
+const READER_LIVE_URL = 'https://edghafari.github.io/cybersecurity-agentic-ai-reader/';
 const PDF_FILENAME = 'Principles_of_Cybersecurity_Agentic_AI_2026.pdf';
 const CHEAT_SHEET_PDF = 'Cybersecurity_Agentic_AI_Cheat_Sheet.pdf';
 const SCHEDULE_PDF = 'EMSE6540_Course_Schedule_Spring_2027.pdf';
 const TABLETOP_PDF = 'Cybersecurity_Agentic_AI_Tabletop_Exercises.pdf';
+const CAPSTONE_PDF = 'EMSE6540_Capstone_Architecture_Dossier.pdf';
 const LABS_ZIP = 'Cybersecurity_Agentic_AI_Labs.zip';
+const TEMPLATES_ZIP = 'Cybersecurity_Agentic_AI_Templates.zip';
 const COVER_FILENAME = 'cover.jpg';
 const VIDEO_COVER_FILENAME = 'cyber-ai-video-cover.jpg';
 const YOUTUBE_PLAYLIST_ID = 'PLCn46866c32s';
@@ -104,6 +109,31 @@ const CHAPTER_LABS = {
     tags: ['FAIR', 'Monte Carlo', 'ROSI / Bayes'],
   },
 };
+
+const EXTRA_LABS = [
+  {
+    slug: 'ch21',
+    num: 11,
+    part: 'Capstone',
+    file: 'Lab11_Ch21_Enterprise_Agent_Hardening_Workshop.ipynb',
+    title: 'Capstone Hardening Workshop: Securing Meridian’s Enterprise Agent (6 Milestones)',
+    summary: 'Verify 6 deterministic blue-team defenses end-to-end (Biba provenance, MCP SHA-256 pinning, RFC 8693 scope intersection, memory write-gating, external PDP/PEP, and hash-chained audit ledger) against a 10-case automated verification harness.',
+    tags: ['Capstone', 'OWASP ASI01–10', '100-Pt Harness'],
+  },
+];
+
+const ALL_LABS = [
+  ...Object.entries(CHAPTER_LABS).map(([slug, lab]) => ({ slug, ...lab })),
+  ...EXTRA_LABS,
+];
+
+function sy0801DomainForChapter(chapNum) {
+  if ([1, 2, 6, 7, 8, 10].includes(chapNum)) return 'D1 · General Security Concepts';
+  if ([5, 16, 17, 19, 20, 21].includes(chapNum)) return 'D2 · Threats & Vulnerabilities';
+  if ([3, 11, 12, 13, 14, 15, 26].includes(chapNum)) return 'D3 · Security Architecture';
+  if ([9, 18, 22, 23, 24, 25].includes(chapNum)) return 'D4 · Security Operations';
+  return 'D5 · Governance & Risk';
+}
 
 function colabUrl(file) {
   return `https://colab.research.google.com/github/${GITHUB_REPO}/blob/${GITHUB_BRANCH}/notebooks/${encodeURIComponent(file)}`;
@@ -383,13 +413,25 @@ function buildSidebar(book, activeSlug, rootPrefix) {
     <span class="nav-item-num">⌂</span>
     <span class="nav-item-title">Book Overview &amp; Contents</span>
   </a>
+  <a class="nav-item-link${activeSlug === 'simulator' ? ' is-current' : ''}" href="${rootPrefix}simulator.html">
+    <span class="nav-item-num">⚡</span>
+    <span class="nav-item-title">Attack &amp; Defense Simulator</span>
+  </a>
+  <a class="nav-item-link${activeSlug === 'calculators' ? ' is-current' : ''}" href="${rootPrefix}calculators.html">
+    <span class="nav-item-num">∑</span>
+    <span class="nav-item-title">Quantitative Security Lab</span>
+  </a>
+  <a class="nav-item-link${activeSlug === 'exam' ? ' is-current' : ''}" href="${rootPrefix}exam.html">
+    <span class="nav-item-num">⏱</span>
+    <span class="nav-item-title">Timed SY0-801 Mock Exam</span>
+  </a>
   <a class="nav-item-link" href="${rootPrefix}index.html#mastery-dashboard">
     <span class="nav-item-num">◎</span>
     <span class="nav-item-title">Mastery Dashboard (120 MCQs)</span>
   </a>
   <a class="nav-item-link" href="${rootPrefix}index.html#labs-directory">
     <span class="nav-item-num">⌘</span>
-    <span class="nav-item-title">Colab Security Labs (10)</span>
+    <span class="nav-item-title">Colab Security Labs (11)</span>
   </a>
   <a class="nav-item-link${activeSlug === 'pdf-builder' ? ' is-current' : ''}" href="${rootPrefix}pdf-builder.html">
     <span class="nav-item-num">⎙</span>
@@ -524,10 +566,11 @@ function buildModals(totalChapters) {
 </div>`;
 }
 
-function buildShell({ title, description, rootPrefix, bodyAttrs, shellClass = '', crumbLabel, sidebarHtml, mainHtml, tocHtml = '', assetHashes, totalChapters }) {
+function buildShell({ title, description, rootPrefix, bodyAttrs, shellClass = '', crumbLabel, sidebarHtml, mainHtml, tocHtml = '', assetHashes, totalChapters, extraScripts = [] }) {
   const faviconSvg = encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#0B2545"/><rect x="3" y="3" width="58" height="58" rx="10" fill="none" stroke="#14B8A6" stroke-width="3"/><text x="32" y="42" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="26" fill="#FFFFFF">AI</text></svg>'
   );
+  const extraScriptTags = extraScripts.map((s) => `  <script src="${s}" defer></script>`).join('\n');
   return `<!DOCTYPE html>
 <html lang="en" data-root="${rootPrefix}">
 <head>
@@ -535,6 +578,8 @@ function buildShell({ title, description, rootPrefix, bodyAttrs, shellClass = ''
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>${escapeHtml(title)}</title>
   <meta name="description" content="${escapeHtml(description)}">
+  <meta name="theme-color" content="#033C5A">
+  <link rel="manifest" href="${rootPrefix}manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,${faviconSvg}">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -559,7 +604,7 @@ function buildShell({ title, description, rootPrefix, bodyAttrs, shellClass = ''
     <main class="main-content" id="main-content">
       ${mainHtml}
       <footer class="site-footer">
-        <span>Principles of Cybersecurity in the Age of Agentic AI · Revised Edition (January 2027)</span>
+        <span>Principles of Cybersecurity in the Age of Agentic AI · Revised Edition (January 2027) · Offline PWA Ready</span>
         <span>Dr. Edward H. Ghafari · Interactive Textbook Reader</span>
       </footer>
     </main>
@@ -568,6 +613,7 @@ function buildShell({ title, description, rootPrefix, bodyAttrs, shellClass = ''
   ${buildModals(totalChapters)}
   <script src="${rootPrefix}assets/search-index.js?v=${assetHashes.idx}" defer></script>
   <script src="${rootPrefix}assets/reader.js?v=${assetHashes.js}" defer></script>
+${extraScriptTags}
 </body>
 </html>`;
 }
@@ -577,7 +623,6 @@ function buildHomePage(book, assetHashes) {
   const totalWords = book.chapters.reduce((s, c) => s + c.wordCount, 0);
   const totalFigs = book.chapters.reduce((s, c) => s + c.figureCount, 0);
   const totalSecs = book.chapters.reduce((s, c) => s + c.sections.length, 0);
-  const labEntries = Object.entries(CHAPTER_LABS);
 
   const partCards = book.parts
     .map((pt) => {
@@ -614,9 +659,9 @@ function buildHomePage(book, assetHashes) {
     })
     .join('\n');
 
-  const labCardsHtml = labEntries
-    .map(([slug, lab]) => {
-      const c = chMap.get(slug);
+  const labCardsHtml = ALL_LABS
+    .map((lab) => {
+      const c = chMap.get(lab.slug);
       const chNum = c ? c.chapNum : '';
       const tagHtml = lab.tags.map((t) => `<span class="lab-tag">${escapeHtml(t)}</span>`).join('');
       return `<article class="lab-dir-card">
@@ -630,7 +675,7 @@ function buildHomePage(book, assetHashes) {
         <div class="lab-dir-actions">
           <a class="lab-colab-btn" href="${colabUrl(lab.file)}" target="_blank" rel="noopener noreferrer">▶ Open in Colab ↗</a>
           <a class="lab-secondary-btn" href="./assets/notebooks/${encodeURIComponent(lab.file)}" download>↓ .ipynb</a>
-          <a class="lab-secondary-btn" href="./chapters/${slug}.html">Read Ch. ${chNum} →</a>
+          <a class="lab-secondary-btn" href="./chapters/${lab.slug}.html">Read Ch. ${chNum} →</a>
         </div>
       </article>`;
     })
@@ -667,30 +712,53 @@ function buildHomePage(book, assetHashes) {
       <div class="book-hero-kicker">Graduate Textbook · Revised Edition · January 2027</div>
       <h1 class="book-hero-title">${escapeHtml(book.title)}</h1>
       <p class="book-hero-author">${escapeHtml(book.author)}</p>
-      <p class="book-hero-desc">${escapeHtml(book.subtitle)}. Complete 30-chapter interactive edition featuring 120 graded self-check MCQs, 10 runnable Python/Google Colab security labs, 30 chapter video overviews, 83 zoomable figures, 3 capstone incident-response tabletop exercises, and full &amp; custom PDF exports.</p>
+      <p class="book-hero-desc">${escapeHtml(book.subtitle)}. Complete 30-chapter offline-capable interactive edition featuring 120 graded MCQs, 11 runnable Python/Google Colab labs, live Attack/Defense Simulator, Quantitative Risk Calculators, Timed SY0-801 Mock Exam, Policy-as-Code starter kit, 30 chapter videos, and 83 zoomable figures.</p>
       <div class="hero-actions">
         <a class="btn-primary" href="./chapters/ch01.html">Start Reading Chapter 1 →</a>
-        <a class="btn-ghost-light" href="#labs-directory">⌘ 10 Colab Security Labs</a>
-        <a class="btn-ghost-light" href="${YOUTUBE_PLAYLIST_URL}" target="_blank" rel="noopener noreferrer">▶ Video Playlist (30)</a>
+        <a class="btn-ghost-light" href="./simulator.html">⚡ Attack/Defense Simulator</a>
+        <a class="btn-ghost-light" href="./exam.html">⏱ Timed Mock Exam</a>
+        <a class="btn-ghost-light" href="#labs-directory">⌘ 11 Colab Labs</a>
         <a class="btn-ghost-light" href="./assets/${PDF_FILENAME}" download>↓ Full Book PDF</a>
-        <a class="btn-ghost-light" href="./pdf-builder.html">⎙ Custom PDF</a>
-        <button type="button" class="btn-ghost-light" data-open-search>⌕ Search (⌘K)</button>
+        <a class="btn-ghost-light" href="${YOUTUBE_PLAYLIST_URL}" target="_blank" rel="noopener noreferrer">▶ Videos (30)</a>
       </div>
     </div>
   </section>
 
   <section class="home-stats-strip" aria-label="Book statistics">
     <div class="stat-tile"><div class="stat-tile-num">30 + App.</div><div class="stat-tile-label">Chapters &amp; Appendices A–D</div></div>
-    <div class="stat-tile"><div class="stat-tile-num">120 MCQs</div><div class="stat-tile-label">Interactive Quizzes &amp; Solutions</div></div>
-    <div class="stat-tile"><div class="stat-tile-num">10 Labs</div><div class="stat-tile-label">Runnable Colab Security Labs</div></div>
+    <div class="stat-tile"><div class="stat-tile-num">120 MCQs</div><div class="stat-tile-label">Interactive Quizzes &amp; Mock Exam</div></div>
+    <div class="stat-tile"><div class="stat-tile-num">11 Labs</div><div class="stat-tile-label">Colab Labs + Hardening Workshop</div></div>
+    <div class="stat-tile"><div class="stat-tile-num">3 Tools</div><div class="stat-tile-label">Simulator · Calculators · Exam</div></div>
     <div class="stat-tile"><div class="stat-tile-num">30 Videos</div><div class="stat-tile-label">Chapter Video Overviews</div></div>
-    <div class="stat-tile"><div class="stat-tile-num">${totalFigs}</div><div class="stat-tile-label">Zoomable Figures</div></div>
-    <div class="stat-tile"><div class="stat-tile-num">${Math.round(totalWords / 1000)}K</div><div class="stat-tile-label">Words (${totalSecs} Sections)</div></div>
+    <div class="stat-tile"><div class="stat-tile-num">${totalFigs}</div><div class="stat-tile-label">Zoomable Figures (${Math.round(totalWords / 1000)}K words)</div></div>
+  </section>
+
+  <section class="home-section" id="interactive-tools">
+    <div class="home-section-head">
+      <h2 class="home-section-title">Interactive In-Browser Engineering Tools</h2>
+    </div>
+    <div class="tools-launch-grid">
+      <a class="tool-launch-card" href="./simulator.html">
+        <span class="tool-launch-kicker">⚡ Zero-Install Sandbox</span>
+        <strong>Agentic Attack &amp; Defense Simulator</strong>
+        <span>Toggle deterministic controls (Biba, SHA-256 Pinning, RFC 8693, Memory Gate, External PDP) against 5 live threat flows.</span>
+      </a>
+      <a class="tool-launch-card" href="./calculators.html">
+        <span class="tool-launch-kicker">∑ Live Quantitative Lab</span>
+        <strong>Quantitative Security &amp; FAIR Calculators</strong>
+        <span>Interactive sliders for Time-Based Security (P &gt; D + R), Compound Fleet Risk, SOC Bayes Precision, PQC overhead &amp; FAIR ROSI.</span>
+      </a>
+      <a class="tool-launch-card" href="./exam.html">
+        <span class="tool-launch-kicker">⏱ Exam Readiness Mode</span>
+        <strong>Timed SY0-801 &amp; Agentic AI Mock Exam</strong>
+        <span>Randomized timed drills (15–55 questions + 5 scenario PBQs) with domain-by-domain scorecards &amp; scaled 900-pt readiness.</span>
+      </a>
+    </div>
   </section>
 
   <section class="home-section" id="course-pack">
     <div class="home-section-head">
-      <h2 class="home-section-title">Course Study Pack &amp; Printable Reference PDFs</h2>
+      <h2 class="home-section-title">Course Study Pack, Capstone Dossier &amp; Starter Kits</h2>
     </div>
     <div class="resource-pack-grid">
       <a class="resource-pack-card" href="./assets/${CHEAT_SHEET_PDF}" download>
@@ -701,17 +769,27 @@ function buildHomePage(book, assetHashes) {
       <a class="resource-pack-card" href="./assets/${SCHEDULE_PDF}" download>
         <span class="resource-pack-badge">1-Page Matrix</span>
         <strong>EMSE 6540 Course Schedule (Spring 2027)</strong>
-        <span>14-week graduate syllabus mapping all 30 chapters, 10 Colab labs, 3 tabletops, and exam domains.</span>
+        <span>14-week graduate syllabus mapping all 30 chapters, 11 Colab labs, 3 tabletops, and exam domains.</span>
       </a>
       <a class="resource-pack-card" href="./assets/${TABLETOP_PDF}" download>
-        <span class="resource-pack-badge">Capstone Pack</span>
-        <strong>3 Incident-Response Tabletop Exercises</strong>
+        <span class="resource-pack-badge">3 Scenarios PDF</span>
+        <strong>Capstone IR Tabletop Exercises</strong>
         <span>Student briefs for MCP Connector Compromise, Poisoned RAG Assistant, and Autonomous AI-API C2 Triage.</span>
       </a>
+      <a class="resource-pack-card" href="./assets/${CAPSTONE_PDF}" download>
+        <span class="resource-pack-badge">Capstone PDF</span>
+        <strong>Semester Capstone Architecture Dossier</strong>
+        <span>4 regulated verticals (Healthcare, FinTech, Defense, SaaS), 5-part blueprint &amp; 5-minute Executive CISO Defense.</span>
+      </a>
       <a class="resource-pack-card" href="./assets/${LABS_ZIP}" download>
-        <span class="resource-pack-badge">ZIP Bundle</span>
-        <strong>All 10 Python / Colab Security Labs</strong>
-        <span>Download all verified Jupyter notebooks in one archive for offline JupyterLab or Google Colab use.</span>
+        <span class="resource-pack-badge">11 Labs ZIP</span>
+        <strong>All 11 Python / Colab Security Labs</strong>
+        <span>Download all 11 verified Jupyter notebooks (including Lab 11 Enterprise Agent Hardening Workshop) in one archive.</span>
+      </a>
+      <a class="resource-pack-card" href="./assets/${TEMPLATES_ZIP}" download>
+        <span class="resource-pack-badge">Starter Kit ZIP</span>
+        <strong>Policy-as-Code, SIEM &amp; AIBOM Templates</strong>
+        <span>Production starter files: OPA/Rego Agent Gateway, Sigma/SIEM rules, CycloneDX 1.6 AIBOM &amp; GitHub Actions CI gate.</span>
       </a>
     </div>
   </section>
@@ -745,8 +823,8 @@ function buildHomePage(book, assetHashes) {
 
   <section class="home-section" id="labs-directory">
     <div class="home-section-head">
-      <h2 class="home-section-title">Hands-On Python &amp; Google Colab Security Labs (${labEntries.length})</h2>
-      <a class="icon-btn" href="./assets/${LABS_ZIP}" download>↓ Download All 10 Labs (.zip)</a>
+      <h2 class="home-section-title">Hands-On Python &amp; Google Colab Security Labs (${ALL_LABS.length})</h2>
+      <a class="icon-btn" href="./assets/${LABS_ZIP}" download>↓ Download All ${ALL_LABS.length} Labs (.zip)</a>
     </div>
     <p class="home-section-sub">Zero API keys required — every notebook runs directly in Google Colab or local Python 3 using standard cryptography and scientific packages.</p>
     <div class="labs-dir-grid">${labCardsHtml}</div>
@@ -1275,8 +1353,17 @@ function buildPrintBookHtml(book) {
   </section>
   <section class="toc-page" id="print-toc">
     <h1>Contents</h1>
-    <div class="print-playlist-banner"><strong>▶ Video Companion (30 Chapter Overviews):</strong> <a href="${escapeHtml(YOUTUBE_PLAYLIST_URL)}">${escapeHtml(YOUTUBE_PLAYLIST_URL)}</a></div>
+    <div class="print-playlist-banner">
+      <strong>▶ Interactive Web Reader &amp; Video Companion (Revised Edition — January 2027):</strong>
+      Reader: <a href="${READER_LIVE_URL}">${READER_LIVE_URL}</a> ·
+      30 Videos: <a href="${escapeHtml(YOUTUBE_PLAYLIST_URL)}">${escapeHtml(YOUTUBE_PLAYLIST_URL)}</a> ·
+      Tools: <a href="${READER_LIVE_URL}simulator.html">Simulator</a> · <a href="${READER_LIVE_URL}calculators.html">Calculators</a> · <a href="${READER_LIVE_URL}exam.html">Timed Mock Exam</a>
+    </div>
     <ul>${tocItems}</ul>
+    <h2 style="margin-top:12pt;font-size:10.5pt;border-bottom:1px solid #CBD5E1;padding-bottom:3pt">Clickable Google Colab Security Labs Index (${ALL_LABS.length} Zero-API-Key Notebooks)</h2>
+    <ul style="font-size:7.9pt;line-height:1.45">
+      ${ALL_LABS.map((l) => `<li><span>Lab ${String(l.num).padStart(2, '0')} (${escapeHtml(l.part)})</span> — <a href="${escapeHtml(colabUrl(l.file))}">${escapeHtml(l.title)}</a></li>`).join('\n      ')}
+    </ul>
   </section>
   ${chaptersHtml}
   <script>
@@ -1303,6 +1390,240 @@ function buildPrintBookHtml(book) {
 </html>`;
 }
 
+function buildSimulatorPage(book, assetHashes) {
+  const mainHtml = `<div class="home-container" id="agentic-simulator">
+  <section class="home-section">
+    <div class="home-section-head">
+      <h1 class="home-section-title" style="font-size:1.8rem">⚡ Interactive Agentic Attack &amp; Defense Simulator</h1>
+    </div>
+    <p class="home-section-sub">Select a real-world 2026–2027 Agentic AI threat scenario and toggle deterministic architectural controls outside the LLM loop to inspect exactly where each attack is blocked or succeeds.</p>
+
+    <div class="sim-tabs" role="tablist" aria-label="Threat scenarios">
+      <button type="button" class="sim-tab is-active" role="tab" aria-selected="true" data-sim-scenario="rag">1. Indirect RAG Injection (ASI01)</button>
+      <button type="button" class="sim-tab" role="tab" aria-selected="false" data-sim-scenario="mcp">2. MCP Tool Rug-Pull (ASI04)</button>
+      <button type="button" class="sim-tab" role="tab" aria-selected="false" data-sim-scenario="deputy">3. Confused Deputy (ASI03)</button>
+      <button type="button" class="sim-tab" role="tab" aria-selected="false" data-sim-scenario="memory">4. Memory Poisoning (ASI06)</button>
+      <button type="button" class="sim-tab" role="tab" aria-selected="false" data-sim-scenario="beacon">5. AI-API C2 Beacon (AML.CS0042)</button>
+    </div>
+
+    <div class="sim-layout">
+      <div class="sim-controls-panel">
+        <h2 style="margin:0 0 10px;font-size:1rem;color:var(--gw-navy)">Deterministic Controls (Outside LLM)</h2>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button type="button" class="icon-btn" id="sim-all-on">Enable All</button>
+          <button type="button" class="icon-btn" id="sim-all-off">Disable All</button>
+        </div>
+        <label class="sim-ctrl-row"><input type="checkbox" data-sim-ctrl="biba" checked><span><strong>Biba Provenance &amp; Trust-Tier Gate</strong><br><small>Partitions internal vs. untrusted RAG chunks &amp; strips embedded imperatives.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-sim-ctrl="pinning" checked><span><strong>SHA-256 MCP Manifest Pinning</strong><br><small>Verifies canonical tool schema &amp; docstring digest before invocation.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-sim-ctrl="oauth" checked><span><strong>RFC 8693 Scope Intersection</strong><br><small>Enforces Effective Scope = Human ∩ Agent Ceiling ∩ Task Intent.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-sim-ctrl="memory" checked><span><strong>Persistent Memory Write-Gating</strong><br><small>Blocks long-term memory mutation after untrusted context ingestion.</small></span></label>
+        <label class="sim-ctrl-row"><input type="checkbox" data-sim-ctrl="pdp" checked><span><strong>External Zero Trust PDP &amp; CV Telemetry</strong><br><small>AML.M0037 egress allowlist, spend caps, HITL gate &amp; low-jitter CV detector.</small></span></label>
+      </div>
+
+      <div class="sim-stage-panel">
+        <span class="resource-pack-badge" id="sim-sc-badge"></span>
+        <h2 id="sim-sc-title" style="margin:8px 0 6px;font-size:1.18rem;color:var(--gw-navy)"></h2>
+        <p id="sim-sc-summary" style="margin:0 0 10px;color:var(--ink-secondary);font-size:0.9rem"></p>
+        <div class="sim-pipeline" id="sim-pipeline"></div>
+        <div class="sim-verdict" id="sim-verdict" aria-live="polite"></div>
+        <details class="work-solution-reveal">
+          <summary class="work-solution-summary">Inspect Structured Gateway Audit Telemetry (JSON)</summary>
+          <div class="work-solution-body"><pre class="chapter-code-block" id="sim-telemetry" style="margin:0"></pre></div>
+        </details>
+      </div>
+    </div>
+  </section>
+</div>`;
+
+  return buildShell({
+    title: `Attack & Defense Simulator — ${book.title}`,
+    description: 'Interactive 5-stage Agentic AI Attack & Defense Architecture Simulator mapping OWASP ASI01–10 and MITRE ATLAS controls.',
+    rootPrefix: './',
+    bodyAttrs: 'data-chapter="simulator" data-chapter-title="Attack & Defense Simulator"',
+    shellClass: 'is-home',
+    crumbLabel: 'Attack & Defense Simulator',
+    sidebarHtml: buildSidebar(book, 'simulator', './'),
+    mainHtml,
+    assetHashes,
+    totalChapters: book.chapters.length,
+    extraScripts: [`./assets/tools.js?v=${assetHashes.tools}`],
+  });
+}
+
+function buildCalculatorsPage(book, assetHashes) {
+  const mainHtml = `<div class="home-container" id="quant-calculators">
+  <section class="home-section">
+    <div class="home-section-head">
+      <h1 class="home-section-title" style="font-size:1.8rem">∑ Quantitative Security &amp; FAIR Risk Calculators</h1>
+    </div>
+    <p class="home-section-sub">Live engineering calculators for classroom demonstrations, homework checks, and capstone risk business cases (Chapters 1, 2, 6, 8, 22 &amp; 27).</p>
+
+    <div class="calc-grid">
+      <section class="calc-card">
+        <h2>1. Time-Based Security (P &gt; D + R)</h2>
+        <div class="calc-field"><div class="calc-field-top"><span>Protection Delay (P)</span><span id="calc-p-val">60 min</span></div><input type="range" id="calc-p" min="5" max="180" value="60"></div>
+        <div class="calc-field"><div class="calc-field-top"><span>Mean Time to Detect (D)</span><span id="calc-d-val">25 min</span></div><input type="range" id="calc-d" min="1" max="120" value="25"></div>
+        <div class="calc-field"><div class="calc-field-top"><span>Mean Time to Respond (R)</span><span id="calc-r-val">20 min</span></div><input type="range" id="calc-r" min="1" max="120" value="20"></div>
+        <div class="pbd-bars">
+          <div>Protection Delay (P)</div>
+          <div class="pbd-bar-track"><div class="pbd-bar-p" id="bar-p"></div></div>
+          <div>Detection (D) + Response (R)</div>
+          <div class="pbd-bar-track"><div class="pbd-bar-d" id="bar-d"></div><div class="pbd-bar-r" id="bar-r"></div></div>
+        </div>
+        <div class="calc-result-banner" id="calc-pbd-out"></div>
+      </section>
+
+      <section class="calc-card">
+        <h2>2. Compound Agent Fleet Risk: 1 − (1 − p)<sup>n</sup></h2>
+        <div class="calc-field"><div class="calc-field-top"><span>Exposed Agents / Services (n)</span><span id="calc-n-val">60 agents</span></div><input type="range" id="calc-n" min="1" max="200" value="60"></div>
+        <div class="calc-field"><div class="calc-field-top"><span>Per-Agent Annual Risk (p)</span><span id="calc-prob-val">2.0% / yr</span></div><input type="range" id="calc-prob" min="0.1" max="10" step="0.1" value="2.0"></div>
+        <svg id="fleet-svg" viewBox="0 0 300 125" style="width:100%;height:auto;color:var(--ink-primary)" aria-label="Compound risk curve"></svg>
+        <div class="calc-result-banner" id="calc-fleet-out"></div>
+      </section>
+
+      <section class="calc-card">
+        <h2>3. SOC Alert Bayes Base-Rate Precision</h2>
+        <div class="calc-field"><div class="calc-field-top"><span>True Attack Prevalence (π)</span><span id="calc-prev-val">0.10%</span></div><input type="range" id="calc-prev" min="0.01" max="5.0" step="0.01" value="0.10"></div>
+        <div class="calc-field"><div class="calc-field-top"><span>Detector Sensitivity / TPR</span><span id="calc-tpr-val">99.0%</span></div><input type="range" id="calc-tpr" min="70" max="99.9" step="0.1" value="99.0"></div>
+        <div class="calc-field"><div class="calc-field-top"><span>False Positive Rate (FPR)</span><span id="calc-fpr-val">1.00%</span></div><input type="range" id="calc-fpr" min="0.05" max="10.0" step="0.05" value="1.00"></div>
+        <div class="calc-result-banner" id="calc-bayes-out"></div>
+      </section>
+
+      <section class="calc-card">
+        <h2>4. Post-Quantum TLS &amp; X.509 Chain Overhead</h2>
+        <div class="calc-field">
+          <div class="calc-field-top"><span>Cryptographic Suite</span></div>
+          <select id="calc-pqc-suite">
+            <option value="classical">Classical TLS 1.3 (X25519 + ECDSA P-256)</option>
+            <option value="hybrid" selected>2027 Hybrid PQC (X25519MLKEM768 + ML-DSA-65)</option>
+            <option value="cnsa">Full CNSA 2.0 (ML-KEM-1024 + ML-DSA-87)</option>
+          </select>
+        </div>
+        <div class="calc-field"><div class="calc-field-top"><span>Certificate Chain Depth</span><span id="calc-pqc-depth-val">3 certs</span></div><input type="range" id="calc-pqc-depth" min="1" max="5" value="3"></div>
+        <div class="calc-result-banner" id="calc-pqc-out"></div>
+      </section>
+
+      <section class="calc-card">
+        <h2>5. FAIR Annualized Risk &amp; Control ROSI</h2>
+        <div class="calc-field"><div class="calc-field-top"><span>Baseline ALE (Before Control)</span><span id="calc-ale0-val">$1,500K</span></div><input type="range" id="calc-ale0" min="100" max="5000" step="50" value="1500"></div>
+        <div class="calc-field"><div class="calc-field-top"><span>Residual ALE (After Control)</span><span id="calc-ale1-val">$300K</span></div><input type="range" id="calc-ale1" min="20" max="2500" step="20" value="300"></div>
+        <div class="calc-field"><div class="calc-field-top"><span>Annual Control Cost</span><span id="calc-cost-val">$150K/yr</span></div><input type="range" id="calc-cost" min="25" max="600" step="15" value="150"></div>
+        <div class="calc-result-banner" id="calc-rosi-out"></div>
+      </section>
+    </div>
+  </section>
+</div>`;
+
+  return buildShell({
+    title: `Quantitative Security Lab — ${book.title}`,
+    description: 'Interactive quantitative cybersecurity calculators for Time-Based Security, Compound Fleet Risk, SOC Bayes Precision, PQC overhead, and FAIR ROSI.',
+    rootPrefix: './',
+    bodyAttrs: 'data-chapter="calculators" data-chapter-title="Quantitative Security Lab"',
+    shellClass: 'is-home',
+    crumbLabel: 'Quantitative Security Lab',
+    sidebarHtml: buildSidebar(book, 'calculators', './'),
+    mainHtml,
+    assetHashes,
+    totalChapters: book.chapters.length,
+    extraScripts: [`./assets/tools.js?v=${assetHashes.tools}`],
+  });
+}
+
+function buildExamPage(book, assetHashes) {
+  const mainHtml = `<div class="home-container" id="mock-exam-app">
+  <section class="home-section">
+    <div class="home-section-head">
+      <h1 class="home-section-title" style="font-size:1.8rem">⏱ Timed CompTIA Security+ (SY0-801) &amp; Agentic AI Mock Exam</h1>
+    </div>
+    <p class="home-section-sub">Draws randomized questions from all 120 textbook MCQs tagged across SY0-801 Domains 1–5 plus 5 interactive scenario Performance-Based Questions (PBQs), with scaled 900-point scoring and missed-question review.</p>
+
+    <div id="exam-setup">
+      <div class="exam-mode-grid">
+        <button type="button" class="exam-mode-card" data-start-exam="quick">
+          <span class="resource-pack-badge">15 Min · 15 Qs</span>
+          <strong>Quick Warmup Drill</strong>
+          <span>15 randomized chapter questions spanning all 5 SY0-801 domains.</span>
+        </button>
+        <button type="button" class="exam-mode-card" data-start-exam="agentic">
+          <span class="resource-pack-badge">25 Min · 25 Qs</span>
+          <strong>Agentic AI &amp; SOC Focus</strong>
+          <span>20 Agentic/Zero Trust/SOC MCQs + all 5 scenario PBQs (OWASP ASI &amp; ATLAS).</span>
+        </button>
+        <button type="button" class="exam-mode-card" data-start-exam="standard">
+          <span class="resource-pack-badge">30 Min · 30 Qs</span>
+          <strong>Standard Readiness Check</strong>
+          <span>25 randomized textbook MCQs + 5 scenario PBQs with domain breakdown.</span>
+        </button>
+        <button type="button" class="exam-mode-card" data-start-exam="full">
+          <span class="resource-pack-badge">60 Min · 55 Qs</span>
+          <strong>Full Timed Mock Exam</strong>
+          <span>50 randomized MCQs + 5 scenario PBQs simulating full SY0-801 stamina.</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="exam-runner" hidden>
+      <div class="exam-sticky-bar">
+        <div style="display:flex;align-items:center;gap:12px">
+          <span class="exam-timer-pill" id="exam-timer">30:00</span>
+          <span id="exam-progress-text" style="font-size:0.86rem;font-family:var(--font-mono)">0 / 30 answered</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="quiz-reset-btn" id="btn-cancel-exam">Cancel</button>
+          <button type="button" class="btn-primary" id="btn-submit-exam" style="padding:6px 14px;font-size:0.82rem">Submit &amp; Grade Exam</button>
+        </div>
+      </div>
+      <div id="exam-questions" style="display:flex;flex-direction:column;gap:16px"></div>
+    </div>
+
+    <div id="exam-results" hidden></div>
+  </section>
+</div>`;
+
+  return buildShell({
+    title: `Timed SY0-801 & Agentic AI Mock Exam — ${book.title}`,
+    description: 'Timed CompTIA Security+ (SY0-801) and Agentic AI mock exam with 120 MCQs, 5 scenario PBQs, and domain-by-domain scorecards.',
+    rootPrefix: './',
+    bodyAttrs: 'data-chapter="exam" data-chapter-title="Timed SY0-801 Mock Exam"',
+    shellClass: 'is-home',
+    crumbLabel: 'Timed SY0-801 Mock Exam',
+    sidebarHtml: buildSidebar(book, 'exam', './'),
+    mainHtml,
+    assetHashes,
+    totalChapters: book.chapters.length,
+    extraScripts: [`./assets/exam-bank.js?v=${assetHashes.exam}`, `./assets/tools.js?v=${assetHashes.tools}`],
+  });
+}
+
+function buildExamBank(book, answerKeyMap) {
+  const bank = [];
+  for (const ch of book.chapters) {
+    if (ch.isAppendix) continue;
+    const key = answerKeyMap.get(ch.chapNum);
+    if (!key || key.mcqs.length !== 4) continue;
+    const pIdx = ch.blocks.findIndex((b) => (b.type === 'h2' || b.type === 'h3') && /Practice\b/.test(b.text || ''));
+    if (pIdx === -1 || ch.blocks.length < pIdx + 29) continue;
+    const tail = ch.blocks.slice(pIdx + 1);
+    const mcqBlocks = tail.slice(2, 22);
+    const domain = sy0801DomainForChapter(ch.chapNum);
+    for (let qi = 0; qi < 4; qi += 1) {
+      const prompt = mcqBlocks[qi * 5].text || '';
+      const options = mcqBlocks.slice(qi * 5 + 1, qi * 5 + 5).map((b) => b.text || '');
+      bank.push({
+        id: `${ch.slug}-q${qi + 1}`,
+        slug: ch.slug,
+        chapter: ch.label,
+        domain,
+        prompt,
+        options,
+        answer: key.mcqs[qi].answer,
+        explanation: key.mcqs[qi].text,
+      });
+    }
+  }
+  return bank;
+}
+
 // ============================================================================
 // MAIN BUILD
 // ============================================================================
@@ -1313,10 +1634,21 @@ fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, 'chapters'), { recursive: true });
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 
-// Copy static assets (cover, figures, pre-built PDFs if present)
+// Copy static assets (cover, figures, pre-built PDFs) + client JS/CSS
 copyDirSync(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
 fs.copyFileSync(path.join(SRC, 'styles', 'reader.css'), path.join(DIST, 'assets', 'reader.css'));
 fs.copyFileSync(path.join(SRC, 'client', 'reader.js'), path.join(DIST, 'assets', 'reader.js'));
+fs.copyFileSync(path.join(SRC, 'client', 'tools.js'), path.join(DIST, 'assets', 'tools.js'));
+
+// Emit PWA manifest, service worker & SVG icon
+if (fs.existsSync(PWA_DIR)) {
+  fs.copyFileSync(path.join(PWA_DIR, 'manifest.webmanifest'), path.join(DIST, 'manifest.webmanifest'));
+  fs.copyFileSync(path.join(PWA_DIR, 'sw.js'), path.join(DIST, 'sw.js'));
+}
+fs.writeFileSync(
+  path.join(DIST, 'assets', 'icon.svg'),
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#033C5A"/><rect x="10" y="10" width="172" height="172" rx="28" fill="none" stroke="#AA9868" stroke-width="8"/><text x="96" y="122" text-anchor="middle" font-family="Georgia,serif" font-weight="700" font-size="78" fill="#FFFFFF">AI</text></svg>'
+);
 
 // Copy Colab notebooks and bundle downloadable ZIP archive
 let notebookCount = 0;
@@ -1341,6 +1673,31 @@ with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
     notebookCount = ipynbs.length;
   }
 }
+
+// Bundle Policy-as-Code & Detection-Engineering Templates Starter Kit ZIP
+let templateFiles = 0;
+if (fs.existsSync(TEMPLATES_DIR)) {
+  const tplZipPath = path.join(DIST, 'assets', TEMPLATES_ZIP);
+  const pyTplZip = `
+import os, sys, zipfile
+src_dir, zip_path = sys.argv[1], sys.argv[2]
+cnt = 0
+with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+    for root, _, files in os.walk(src_dir):
+        for fn in sorted(files):
+            full = os.path.join(root, fn)
+            rel = os.path.relpath(full, src_dir)
+            zf.write(full, arcname=os.path.join('Cybersecurity_Agentic_AI_Templates', rel))
+            cnt += 1
+print(cnt)
+`;
+  templateFiles = Number(execFileSync('python3', ['-c', pyTplZip, TEMPLATES_DIR, tplZipPath], { encoding: 'utf8' }).trim());
+}
+
+// Build exam bank JS (120 tagged MCQs for timed mock exam)
+const examBank = buildExamBank(book, answerKeyMap);
+const examBankPath = path.join(DIST, 'assets', 'exam-bank.js');
+fs.writeFileSync(examBankPath, `window.CYBER_EXAM_BANK = ${JSON.stringify(examBank)};`);
 
 // Build search index (includes prose, code, captions, and table cells)
 const searchIndex = [];
@@ -1382,11 +1739,16 @@ fs.writeFileSync(searchIdxPath, `window.BOOK_SEARCH_INDEX = ${JSON.stringify(sea
 const assetHashes = {
   css: fileHash(path.join(DIST, 'assets', 'reader.css')),
   js: fileHash(path.join(DIST, 'assets', 'reader.js')),
+  tools: fileHash(path.join(DIST, 'assets', 'tools.js')),
   idx: fileHash(searchIdxPath),
+  exam: fileHash(examBankPath),
 };
 
 // Render pages
 fs.writeFileSync(path.join(DIST, 'index.html'), buildHomePage(book, assetHashes));
+fs.writeFileSync(path.join(DIST, 'simulator.html'), buildSimulatorPage(book, assetHashes));
+fs.writeFileSync(path.join(DIST, 'calculators.html'), buildCalculatorsPage(book, assetHashes));
+fs.writeFileSync(path.join(DIST, 'exam.html'), buildExamPage(book, assetHashes));
 fs.writeFileSync(path.join(DIST, 'pdf-builder.html'), buildPdfBuilderPage(book, assetHashes));
 fs.writeFileSync(path.join(DIST, 'print-book.html'), buildPrintBookHtml(book));
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
@@ -1396,5 +1758,5 @@ book.chapters.forEach((ch, idx) => {
 });
 
 console.log(
-  `Built ${book.chapters.length} chapters (${answerKeyMap.size} interactive quizzes = ${answerKeyMap.size * 4} MCQs, ${notebookCount} Colab labs bundled) + index.html + pdf-builder.html + print-book.html (${searchIndex.length} searchable sections).`
+  `Built ${book.chapters.length} chapters (${examBank.length} exam MCQs, ${notebookCount} Colab labs, ${templateFiles} template files, PWA enabled) + simulator + calculators + exam + pdf-builder + print-book (${searchIndex.length} searchable sections).`
 );

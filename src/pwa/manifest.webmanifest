@@ -1,0 +1,17 @@
+{
+  "name": "Cybersecurity in the Age of Agentic AI — Reader",
+  "short_name": "Cyber AI Reader",
+  "description": "Interactive 30-chapter graduate cybersecurity textbook with 120 MCQs, 11 Colab labs, attack/defense simulator, quantitative calculators, timed SY0-801 mock exam, and offline study support.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0D141D",
+  "theme_color": "#033C5A",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

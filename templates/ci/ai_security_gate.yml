@@ -1,0 +1,51 @@
+name: AI Supply Chain & Agentic Security CI Gate
+
+on:
+  pull_request:
+    branches: ["main"]
+  push:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  agentic-security-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Block unsafe pickle model serialization formats
+        run: |
+          BAD=$(find . -type f \( -name "*.pkl" -o -name "*.pickle" -o -name "*.pt" -o -name "*.ckpt" \) -not -path "./.git/*")
+          if [ -n "$BAD" ]; then
+            echo "ERROR: Unsafe pickle/legacy checkpoint files detected (require safetensors):"
+            echo "$BAD"
+            exit 1
+          fi
+          echo "PASS: No legacy pickle model artifacts found."
+
+      - name: Verify CycloneDX AIBOM schema and required integrity hashes
+        run: |
+          python3 - <<'EOF'
+          import json, sys
+          with open("templates/supply_chain/aibom_cyclonedx.json") as f:
+              bom = json.load(f)
+          assert bom.get("bomFormat") == "CycloneDX", "Invalid bomFormat"
+          comps = bom.get("components", [])
+          assert len(comps) >= 1, "AIBOM must list at least one component"
+          for c in comps:
+              hashes = c.get("hashes", [])
+              assert any(h.get("alg") == "SHA-256" and h.get("content") for h in hashes), \
+                  f"Component {c.get('name')} missing SHA-256 digest"
+          print(f"PASS: Verified {len(comps)} AIBOM components with SHA-256 entries.")
+          EOF
+
+      - name: Check for hardcoded API keys or static service tokens
+        run: |
+          if grep -rnE "(sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,})" --exclude-dir=.git .; then
+            echo "ERROR: Potential hardcoded credential detected!"
+            exit 1
+          fi
+          echo "PASS: No hardcoded API keys detected."
