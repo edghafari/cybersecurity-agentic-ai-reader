@@ -14,6 +14,7 @@
     navMode: 'cyber_ai_nav_mode',
     completed: 'cyber_ai_completed',
     bookmarks: 'cyber_ai_bookmarks',
+    quizScores: 'cyber_ai_quiz_scores',
   };
 
   function readJson(key, fallback) {
@@ -329,6 +330,215 @@
   document.getElementById('lightbox-next')?.addEventListener('click', () => showLb(lbIdx + 1));
   document.getElementById('lightbox-close')?.addEventListener('click', () => lb?.classList.remove('is-open'));
   lb?.addEventListener('click', (e) => { if (e.target === lb) lb.classList.remove('is-open'); });
+
+  /* ---------- Interactive Chapter Quiz (120 MCQs) ---------- */
+  const quizSection = document.getElementById('chapter-quiz');
+  if (quizSection) {
+    const slug = quizSection.dataset.quizSlug || currentSlug;
+    const qCards = [...quizSection.querySelectorAll('.quiz-q-card')];
+    const scorePill = document.getElementById('quiz-score-pill');
+    const resetBtn = quizSection.querySelector('[data-quiz-reset]');
+
+    function renderQuizState() {
+      const allScores = readJson(STORAGE.quizScores, {});
+      const chState = allScores[slug] || {};
+      let answered = 0;
+      let correct = 0;
+
+      qCards.forEach((card) => {
+        const qi = card.dataset.qIdx;
+        const answer = card.dataset.answer;
+        const rec = chState[qi];
+        const fb = card.querySelector('.quiz-feedback');
+        const fbBadge = card.querySelector('.quiz-fb-badge');
+        const opts = [...card.querySelectorAll('.quiz-opt')];
+
+        opts.forEach((opt) => {
+          opt.classList.remove('is-correct', 'is-wrong', 'is-reveal-correct');
+          const inp = opt.querySelector('input[type="radio"]');
+          if (inp) inp.checked = !!(rec && rec.selected === opt.dataset.opt);
+        });
+
+        if (rec && rec.selected) {
+          answered += 1;
+          const isRight = rec.selected === answer;
+          if (isRight) correct += 1;
+          opts.forEach((opt) => {
+            if (opt.dataset.opt === rec.selected) {
+              opt.classList.add(isRight ? 'is-correct' : 'is-wrong');
+            } else if (!isRight && opt.dataset.opt === answer) {
+              opt.classList.add('is-reveal-correct');
+            }
+          });
+          if (fb) {
+            fb.hidden = false;
+            fb.classList.toggle('is-correct', isRight);
+            fb.classList.toggle('is-wrong', !isRight);
+            if (fbBadge) {
+              fbBadge.textContent = isRight
+                ? '✓ Correct.'
+                : `✕ Incorrect (Answer: ${answer}).`;
+            }
+          }
+        } else if (fb) {
+          fb.hidden = true;
+          fb.classList.remove('is-correct', 'is-wrong');
+        }
+      });
+
+      if (scorePill) {
+        scorePill.textContent =
+          answered === 0
+            ? `0 / ${qCards.length} answered`
+            : `${correct} / ${qCards.length} correct (${answered} answered)`;
+        scorePill.classList.toggle('is-perfect', answered === qCards.length && correct === qCards.length);
+      }
+    }
+
+    qCards.forEach((card) => {
+      const qi = card.dataset.qIdx;
+      const answer = card.dataset.answer;
+      card.querySelectorAll('input[type="radio"]').forEach((inp) => {
+        inp.addEventListener('change', () => {
+          const allScores = readJson(STORAGE.quizScores, {});
+          if (!allScores[slug]) allScores[slug] = {};
+          allScores[slug][qi] = { selected: inp.value, correct: inp.value === answer };
+          writeJson(STORAGE.quizScores, allScores);
+          renderQuizState();
+        });
+      });
+    });
+
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        const allScores = readJson(STORAGE.quizScores, {});
+        delete allScores[slug];
+        writeJson(STORAGE.quizScores, allScores);
+        renderQuizState();
+      });
+    }
+
+    renderQuizState();
+  }
+
+  /* ---------- Homepage Mastery & Readiness Dashboard ---------- */
+  const masterySection = document.getElementById('mastery-dashboard');
+  if (masterySection) {
+    function renderMasteryDashboard() {
+      const allScores = readJson(STORAGE.quizScores, {});
+      const completed = new Set(readJson(STORAGE.completed, []));
+      let totalCorrect = 0;
+      let totalAnswered = 0;
+
+      for (let i = 1; i <= 30; i += 1) {
+        const sl = 'ch' + String(i).padStart(2, '0');
+        const chRec = allScores[sl] || {};
+        Object.values(chRec).forEach((entry) => {
+          if (entry && entry.selected) {
+            totalAnswered += 1;
+            if (entry.correct) totalCorrect += 1;
+          }
+        });
+      }
+
+      let chaptersCompleted = 0;
+      for (let i = 1; i <= 30; i += 1) {
+        if (completed.has('ch' + String(i).padStart(2, '0'))) chaptersCompleted += 1;
+      }
+
+      const pct = Math.round((totalCorrect / 120) * 100);
+      const corrEl = document.getElementById('mastery-correct-val');
+      const pctEl = document.getElementById('mastery-pct-sub');
+      const ansEl = document.getElementById('mastery-answered-val');
+      const chEl = document.getElementById('mastery-chapters-val');
+      if (corrEl) corrEl.textContent = `${totalCorrect} / 120`;
+      if (pctEl) pctEl.textContent = `${pct}% verified correct`;
+      if (ansEl) ansEl.textContent = `${totalAnswered} / 120`;
+      if (chEl) chEl.textContent = `${chaptersCompleted} / 30`;
+
+      masterySection.querySelectorAll('[data-mastery-part]').forEach((row) => {
+        const slugs = (row.dataset.partSlugs || '').split(',').filter(Boolean);
+        const partTotal = Number(row.dataset.partTotal || slugs.length * 4);
+        let partCorrect = 0;
+        slugs.forEach((sl) => {
+          const chRec = allScores[sl] || {};
+          Object.values(chRec).forEach((entry) => {
+            if (entry && entry.correct) partCorrect += 1;
+          });
+        });
+        const partPct = partTotal > 0 ? Math.round((partCorrect / partTotal) * 100) : 0;
+        const scoreEl = row.querySelector('[data-part-score]');
+        const barEl = row.querySelector('[data-part-bar]');
+        if (scoreEl) scoreEl.textContent = `${partCorrect} / ${partTotal} (${partPct}%)`;
+        if (barEl) barEl.style.width = `${partPct}%`;
+      });
+    }
+
+    const resetMasteryBtn = document.getElementById('btn-reset-mastery');
+    if (resetMasteryBtn) {
+      let armed = false;
+      let timer = null;
+      resetMasteryBtn.addEventListener('click', () => {
+        if (!armed) {
+          armed = true;
+          resetMasteryBtn.textContent = 'Click again to confirm reset';
+          resetMasteryBtn.classList.add('is-active');
+          timer = setTimeout(() => {
+            armed = false;
+            resetMasteryBtn.textContent = 'Reset Quiz Progress';
+            resetMasteryBtn.classList.remove('is-active');
+          }, 4000);
+          return;
+        }
+        clearTimeout(timer);
+        armed = false;
+        resetMasteryBtn.textContent = 'Reset Quiz Progress';
+        resetMasteryBtn.classList.remove('is-active');
+        writeJson(STORAGE.quizScores, {});
+        renderMasteryDashboard();
+      });
+    }
+
+    renderMasteryDashboard();
+  }
+
+  /* ---------- Live Glossary Filter (Appendix D) ---------- */
+  const glossaryInput = document.getElementById('glossary-filter');
+  const glossaryTable = document.getElementById('glossary-table');
+  const glossaryCount = document.getElementById('glossary-count');
+  if (glossaryInput && glossaryTable) {
+    const rows = [...glossaryTable.querySelectorAll('tbody tr')];
+    const alphaBtns = [...document.querySelectorAll('[data-glossary-letter]')];
+    let activeLetter = 'ALL';
+
+    function applyGlossaryFilter() {
+      const q = glossaryInput.value.trim().toLowerCase();
+      let shown = 0;
+      rows.forEach((tr) => {
+        const termText = (tr.cells[0]?.textContent || '').trim();
+        const fullText = tr.textContent.toLowerCase();
+        const firstChar = termText.replace(/^[^A-Za-z0-9]+/, '').charAt(0).toUpperCase();
+        const matchLetter = activeLetter === 'ALL' || firstChar === activeLetter;
+        const matchQuery = !q || fullText.includes(q);
+        const visible = matchLetter && matchQuery;
+        tr.hidden = !visible;
+        if (visible) shown += 1;
+      });
+      if (glossaryCount) {
+        glossaryCount.textContent = `Showing ${shown} of ${rows.length} terms`;
+      }
+    }
+
+    glossaryInput.addEventListener('input', applyGlossaryFilter);
+    alphaBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeLetter = btn.dataset.glossaryLetter || 'ALL';
+        alphaBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        applyGlossaryFilter();
+      });
+    });
+    applyGlossaryFilter();
+  }
 
   /* ---------- Keyboard Shortcuts ---------- */
   document.addEventListener('keydown', (e) => {

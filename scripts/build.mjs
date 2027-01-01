@@ -1,4 +1,5 @@
 import crypto from 'crypto';
+import { execFileSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -7,12 +8,109 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SRC = path.join(ROOT, 'src');
 const DIST = path.join(ROOT, 'dist');
+const NOTEBOOKS_DIR = path.join(ROOT, 'notebooks');
 
+const GITHUB_REPO = 'edghafari/cybersecurity-agentic-ai-reader';
+const GITHUB_BRANCH = 'main';
 const PDF_FILENAME = 'Principles_of_Cybersecurity_Agentic_AI_2026.pdf';
+const CHEAT_SHEET_PDF = 'Cybersecurity_Agentic_AI_Cheat_Sheet.pdf';
+const SCHEDULE_PDF = 'EMSE6540_Course_Schedule_Spring_2027.pdf';
+const TABLETOP_PDF = 'Cybersecurity_Agentic_AI_Tabletop_Exercises.pdf';
+const LABS_ZIP = 'Cybersecurity_Agentic_AI_Labs.zip';
 const COVER_FILENAME = 'cover.jpg';
 const VIDEO_COVER_FILENAME = 'cyber-ai-video-cover.jpg';
 const YOUTUBE_PLAYLIST_ID = 'PLCn46866c32s';
 const YOUTUBE_PLAYLIST_URL = `https://www.youtube.com/playlist?list=${YOUTUBE_PLAYLIST_ID}`;
+
+const CHAPTER_LABS = {
+  ch06: {
+    num: 1,
+    part: 'Part II',
+    file: 'Lab01_Ch06_Post_Quantum_Crypto_Benchmarks.ipynb',
+    title: 'Post-Quantum Cryptography, AEAD Tamper Detection & Birthday Bounds',
+    summary: 'Verify AES-256-GCM authenticated encryption tamper rejection, simulate birthday hash collision curves, and compare NIST FIPS 203/204 (ML-KEM / ML-DSA) vs. RSA/ECDSA key and signature sizes.',
+    tags: ['AES-GCM', 'FIPS 203/204', 'PQC'],
+  },
+  ch08: {
+    num: 2,
+    part: 'Part II',
+    file: 'Lab02_Ch08_PKI_SPIFFE_Cert_Chains.ipynb',
+    title: 'X.509 Certificate Chains & Short-Lived SPIFFE Workload SVIDs',
+    summary: 'Mint a local Root CA, Intermediate CA, and short-lived SPIFFE X.509-SVID workload certificates with cryptography, then test chain verification, expiry rejection, and revocation checks.',
+    tags: ['PKI', 'X.509', 'SPIFFE/SPIRE'],
+  },
+  ch09: {
+    num: 3,
+    part: 'Part III',
+    file: 'Lab03_Ch09_Agent_Identity_OAuth_Delegation.ipynb',
+    title: 'Agent Identity, OAuth 2.0 Token Exchange & Privilege Intersection',
+    summary: 'Implement RFC 8693-style delegated tokens for human-to-agent execution: enforce effective scope = Human ∩ Agent ∩ Intent and reject confused-deputy privilege escalation.',
+    tags: ['NIST CAISI', 'OAuth 2.0', 'Least Agency'],
+  },
+  ch12: {
+    num: 4,
+    part: 'Part III',
+    file: 'Lab04_Ch12_Zero_Trust_Policy_as_Code.ipynb',
+    title: 'Zero Trust Policy-as-Code & External Agent Authorization Gateway',
+    summary: 'Build a deterministic Policy Decision Point (PDP) outside the agent loop implementing MITRE ATLAS AML.M0037 controls: deny-by-default egress, spend caps, and blast-radius bounds.',
+    tags: ['Zero Trust', 'AML.M0037', 'PDP/PEP'],
+  },
+  ch18: {
+    num: 5,
+    part: 'Part IV',
+    file: 'Lab05_Ch18_Model_Supply_Chain_Pickle_AIBOM.ipynb',
+    title: 'Model Supply Chain Security: Pickle Opcode Scanning & AIBOM Verification',
+    summary: 'Disassemble Python pickle opcodes to flag arbitrary code execution (GLOBAL/REDUCE), compare against safe tensor serialization, and verify cryptographic SHA-256 AI Bill of Materials (AIBOM) manifests.',
+    tags: ['AIBOM', 'SSDF', 'Pickle Audit'],
+  },
+  ch20: {
+    num: 6,
+    part: 'Part V',
+    file: 'Lab06_Ch20_Indirect_Prompt_Injection_RAG.ipynb',
+    title: 'Indirect Prompt Injection & RAG Corpus Poisoning Defense',
+    summary: 'Run the Chapter 20 10-document retrieval lab end-to-end: inject hidden adversary instructions into retrieved text, observe goal hijack, and harden with provenance tagging and instruction-data separation.',
+    tags: ['OWASP LLM01', 'RAG Security', 'MITRE ATLAS'],
+  },
+  ch21: {
+    num: 7,
+    part: 'Part V',
+    file: 'Lab07_Ch21_MCP_Tool_Poisoning_Authority_Controls.ipynb',
+    title: 'MCP Tool Poisoning (ASI04), Rug-Pull Detection & A2A Agent Cards',
+    summary: 'Simulate an MCP tool descriptor rug-pull and covert parameter exfiltration, detect schema drift via SHA-256 pinning, and verify signed A2A Agent Cards before multi-agent delegation.',
+    tags: ['OWASP ASI04', 'MCP', 'A2A Protocol'],
+  },
+  ch23: {
+    num: 8,
+    part: 'Part VI',
+    file: 'Lab08_Ch23_Agentic_SOC_Scope_Drift_C2.ipynb',
+    title: 'Agentic SOC Analytics: Detecting Scope Drift & Living-off-AI-APIs C2',
+    summary: 'Analyze simulated SOC telemetry to detect abnormal agent tool-call fan-out, authority expansion, and SesameOp-style (AML.CS0042) periodic AI-API command-and-control beaconing.',
+    tags: ['Agentic SOC', 'AML.CS0042', 'Scope Drift'],
+  },
+  ch25: {
+    num: 9,
+    part: 'Part VI',
+    file: 'Lab09_Ch25_Agent_Tool_Call_Forensics.ipynb',
+    title: 'Tamper-Evident Agent Audit Logs & Incident Timeline Reconstruction',
+    summary: 'Build an append-only SHA-256 hash-chained tool-call ledger, simulate log tampering during an agent compromise, detect broken links automatically, and reconstruct the forensic kill chain.',
+    tags: ['Forensics', 'Hash Chain', 'Chain of Custody'],
+  },
+  ch27: {
+    num: 10,
+    part: 'Part VII',
+    file: 'Lab10_Ch27_Quantitative_Cyber_Risk_FAIR_MonteCarlo.ipynb',
+    title: 'Quantitative Cyber Risk: FAIR Monte Carlo, Compound Breach & Base Rates',
+    summary: 'Run 10,000-trial FAIR Annualized Loss Expectancy (ALE) simulations, evaluate ROSI for security controls, compute compound exposure 1 − (1 − p)^n, and model SOC alert base-rate precision.',
+    tags: ['FAIR', 'Monte Carlo', 'ROSI / Bayes'],
+  },
+};
+
+function colabUrl(file) {
+  return `https://colab.research.google.com/github/${GITHUB_REPO}/blob/${GITHUB_BRANCH}/notebooks/${encodeURIComponent(file)}`;
+}
+function githubNotebookUrl(file) {
+  return `https://github.com/${GITHUB_REPO}/blob/${GITHUB_BRANCH}/notebooks/${encodeURIComponent(file)}`;
+}
 
 const CHAPTER_VIDEOS = {
   ch01: { id: 'WonhWan23R4', index: 26, duration: '4:42', title: 'The Risk Triad and the Agentic Shift' },
@@ -69,29 +167,162 @@ function fileHash(p) {
   return crypto.createHash('md5').update(fs.readFileSync(p)).digest('hex').slice(0, 8);
 }
 
-function renderBlocks(blocks, imgPrefix, { isPrint = false } = {}) {
-  return blocks
-    .map((b) => {
-      if (b.type === 'h2') return `<h2 id="${escapeHtml(b.id)}">${escapeHtml(b.text)}</h2>`;
-      if (b.type === 'h3') return `<h3 id="${escapeHtml(b.id)}">${escapeHtml(b.text)}</h3>`;
-      if (b.type === 'p') return `<p>${b.html}</p>`;
-      if (b.type === 'code') return `<pre class="chapter-code-block"><code>${b.html}</code></pre>`;
-      if (b.type === 'figure') {
-        const lazyAttr = isPrint ? '' : ' loading="lazy"';
-        return `<figure class="reader-figure">
+function parseAnswerKeys(book) {
+  const map = new Map();
+  const appC = book.chapters.find((c) => c.slug === 'appendix-c');
+  if (!appC) return map;
+  let curChap = null;
+  let bucket = [];
+  const flush = () => {
+    if (curChap !== null && bucket.length >= 5) {
+      const mcqs = bucket.slice(0, 4).map((b) => {
+        const txt = (b.text || '').trim();
+        const m = txt.match(/^([ABCD])\.\s*/);
+        const answer = m ? m[1] : 'A';
+        const explHtml = (b.html || '').replace(/^(?:<[^>]+>)*\s*[ABCD]\.\s*/, '').trim();
+        return { answer, html: explHtml, text: txt.replace(/^[ABCD]\.\s*/, '') };
+      });
+      const wBlock = bucket[4];
+      const workHtml = (wBlock.html || '').replace(/^(?:<[^>]+>)*\s*Work it out\.\s*(?:<\/[^>]+>)?\s*/i, '').trim();
+      map.set(curChap, { mcqs, workHtml, workText: (wBlock.text || '').trim() });
+    }
+    bucket = [];
+  };
+  for (const b of appC.blocks) {
+    const t = (b.text || '').trim();
+    const m = t.match(/^Chapter\s+(\d+)$/);
+    if (m) {
+      flush();
+      curChap = Number(m[1]);
+    } else if (curChap !== null) {
+      bucket.push(b);
+    }
+  }
+  flush();
+  return map;
+}
+
+function renderSingleBlock(b, imgPrefix, { isPrint = false, tableId = '' } = {}) {
+  if (b.type === 'h2') return `<h2 id="${escapeHtml(b.id)}">${escapeHtml(b.text)}</h2>`;
+  if (b.type === 'h3') return `<h3 id="${escapeHtml(b.id)}">${escapeHtml(b.text)}</h3>`;
+  if (b.type === 'p') return `<p>${b.html}</p>`;
+  if (b.type === 'code') return `<pre class="chapter-code-block"><code>${b.html}</code></pre>`;
+  if (b.type === 'figure') {
+    const lazyAttr = isPrint ? '' : ' loading="lazy"';
+    return `<figure class="reader-figure">
   <img src="${imgPrefix}${escapeHtml(b.src)}" alt="${escapeHtml(b.caption || 'Book figure')}"${lazyAttr}>
   ${b.caption ? `<figcaption>${escapeHtml(b.caption)}</figcaption>` : ''}
 </figure>`;
-      }
-      if (b.type === 'table' && b.rows?.length) {
-        const [head, ...rest] = b.rows;
-        const thead = `<thead><tr>${head.map((c) => `<th>${c}</th>`).join('')}</tr></thead>`;
-        const tbody = `<tbody>${rest.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
-        return `<div class="table-scroll"><table class="reader-table">${thead}${tbody}</table></div>`;
-      }
-      return '';
-    })
-    .join('\n');
+  }
+  if (b.type === 'table' && b.rows?.length) {
+    const [head, ...rest] = b.rows;
+    const thead = `<thead><tr>${head.map((c) => `<th>${c}</th>`).join('')}</tr></thead>`;
+    const tbody = `<tbody>${rest.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+    const idAttr = tableId ? ` id="${escapeHtml(tableId)}"` : '';
+    return `<div class="table-scroll"><table class="reader-table"${idAttr}>${thead}${tbody}</table></div>`;
+  }
+  return '';
+}
+
+function renderBlocks(blocks, imgPrefix, { isPrint = false } = {}) {
+  return blocks.map((b) => renderSingleBlock(b, imgPrefix, { isPrint })).join('\n');
+}
+
+function renderChapterBody(ch, answerKey, imgPrefix) {
+  // Special live filter toolbar for Appendix D (Glossary)
+  if (ch.slug === 'appendix-d') {
+    const tableBlock = ch.blocks.find((b) => b.type === 'table' && b.rows?.length);
+    const termCount = tableBlock ? tableBlock.rows.length - 1 : 0;
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const alphaBtns =
+      `<button type="button" class="glossary-alpha-btn is-active" data-glossary-letter="ALL">All</button>` +
+      letters.map((l) => `<button type="button" class="glossary-alpha-btn" data-glossary-letter="${l}">${l}</button>`).join('');
+    const toolbar = `<div class="glossary-toolbar no-print" role="search" aria-label="Filter glossary terms">
+  <div class="glossary-search-row">
+    <input type="search" id="glossary-filter" class="glossary-filter-input" placeholder="Filter ${termCount} cybersecurity &amp; agentic AI terms (e.g., MCP, PQC, ATLAS, SPIFFE, FAIR)…" autocomplete="off" spellcheck="false">
+    <span class="glossary-count" id="glossary-count">Showing ${termCount} of ${termCount} terms</span>
+  </div>
+  <div class="glossary-alpha-bar" role="group" aria-label="Filter by starting letter">${alphaBtns}</div>
+</div>`;
+    return (
+      toolbar +
+      '\n' +
+      ch.blocks
+        .map((b) => renderSingleBlock(b, imgPrefix, { tableId: b.type === 'table' ? 'glossary-table' : '' }))
+        .join('\n')
+    );
+  }
+
+  // Interactive 4-MCQ Practice Quiz + Collapsible Work-It-Out Reveal for Chapters 1–30
+  if (!ch.isAppendix && answerKey && answerKey.mcqs?.length === 4) {
+    const pIdx = ch.blocks.findIndex((b) => (b.type === 'h2' || b.type === 'h3') && /Practice\b/.test(b.text || ''));
+    if (pIdx !== -1 && ch.blocks.length >= pIdx + 29) {
+      const beforePractice = ch.blocks.slice(0, pIdx + 2); // through "Key terms."
+      const tail = ch.blocks.slice(pIdx + 1); // tail[0]=Key terms, tail[1]=Check your understanding, tail[2..21]=4x5 MCQs, tail[22]=Work it out, tail[23]=prob, tail[24]=Discuss, tail[25..27]=discuss+lab
+      const mcqBlocks = tail.slice(2, 22);
+      const workProblem = tail[23];
+      const discussAndLab = tail.slice(24);
+      const letters = ['A', 'B', 'C', 'D'];
+
+      const questionsHtml = [0, 1, 2, 3]
+        .map((qi) => {
+          const qPrompt = mcqBlocks[qi * 5];
+          const opts = mcqBlocks.slice(qi * 5 + 1, qi * 5 + 5);
+          const key = answerKey.mcqs[qi];
+          const optsHtml = opts
+            .map((ob, oi) => {
+              const ltr = letters[oi];
+              return `<label class="quiz-opt" data-opt="${ltr}">
+            <input type="radio" name="q-${ch.slug}-${qi}" value="${ltr}">
+            <span class="quiz-opt-letter" aria-hidden="true">${ltr}</span>
+            <span class="quiz-opt-text">${ob.html}</span>
+          </label>`;
+            })
+            .join('\n');
+          return `<fieldset class="quiz-q-card" data-q-idx="${qi}" data-answer="${key.answer}">
+        <legend class="quiz-q-prompt"><span class="quiz-q-num">Q${qi + 1}</span><span>${qPrompt.html}</span></legend>
+        <div class="quiz-opts">${optsHtml}</div>
+        <div class="quiz-feedback" aria-live="polite" hidden>
+          <span class="quiz-fb-badge"></span>
+          <span class="quiz-fb-text">${key.html}</span>
+        </div>
+      </fieldset>`;
+        })
+        .join('\n');
+
+      const quizSectionHtml = `<section class="chapter-quiz-card" id="chapter-quiz" data-quiz-slug="${ch.slug}" data-quiz-part="${escapeHtml(ch.partId || '')}" aria-labelledby="quiz-heading-${ch.slug}">
+  <div class="quiz-header">
+    <div class="quiz-header-main">
+      <span class="quiz-badge">Interactive Self-Check</span>
+      <h3 class="quiz-title" id="quiz-heading-${ch.slug}">Check Your Understanding</h3>
+    </div>
+    <div class="quiz-header-actions">
+      <span class="quiz-score-pill" id="quiz-score-pill">0 / 4 answered</span>
+      <button type="button" class="quiz-reset-btn no-print" data-quiz-reset>Reset</button>
+    </div>
+  </div>
+  <div class="quiz-body">${questionsHtml}</div>
+</section>`;
+
+      const workSectionHtml = `<div class="work-it-out-box" id="work-it-out">
+  <div class="work-it-out-label">Work It Out · Quantitative Exercise</div>
+  <p class="work-it-out-prompt">${workProblem.html}</p>
+  <details class="work-solution-reveal">
+    <summary class="work-solution-summary">Show Worked Solution</summary>
+    <div class="work-solution-body"><p>${answerKey.workHtml}</p></div>
+  </details>
+</div>`;
+
+      return [
+        renderBlocks(beforePractice, imgPrefix),
+        quizSectionHtml,
+        workSectionHtml,
+        renderBlocks(discussAndLab, imgPrefix),
+      ].join('\n');
+    }
+  }
+
+  return renderBlocks(ch.blocks, imgPrefix);
 }
 
 function buildSidebar(book, activeSlug, rootPrefix) {
@@ -151,6 +382,14 @@ function buildSidebar(book, activeSlug, rootPrefix) {
   <a class="nav-item-link${activeSlug === 'home' ? ' is-current' : ''}" href="${rootPrefix}index.html">
     <span class="nav-item-num">⌂</span>
     <span class="nav-item-title">Book Overview &amp; Contents</span>
+  </a>
+  <a class="nav-item-link" href="${rootPrefix}index.html#mastery-dashboard">
+    <span class="nav-item-num">◎</span>
+    <span class="nav-item-title">Mastery Dashboard (120 MCQs)</span>
+  </a>
+  <a class="nav-item-link" href="${rootPrefix}index.html#labs-directory">
+    <span class="nav-item-num">⌘</span>
+    <span class="nav-item-title">Colab Security Labs (10)</span>
   </a>
   <a class="nav-item-link${activeSlug === 'pdf-builder' ? ' is-current' : ''}" href="${rootPrefix}pdf-builder.html">
     <span class="nav-item-num">⎙</span>
@@ -320,7 +559,7 @@ function buildShell({ title, description, rootPrefix, bodyAttrs, shellClass = ''
     <main class="main-content" id="main-content">
       ${mainHtml}
       <footer class="site-footer">
-        <span>Principles of Cybersecurity in the Age of Agentic AI · Revised Edition (December 2026)</span>
+        <span>Principles of Cybersecurity in the Age of Agentic AI · Revised Edition (January 2027)</span>
         <span>Dr. Edward H. Ghafari · Interactive Textbook Reader</span>
       </footer>
     </main>
@@ -338,6 +577,7 @@ function buildHomePage(book, assetHashes) {
   const totalWords = book.chapters.reduce((s, c) => s + c.wordCount, 0);
   const totalFigs = book.chapters.reduce((s, c) => s + c.figureCount, 0);
   const totalSecs = book.chapters.reduce((s, c) => s + c.sections.length, 0);
+  const labEntries = Object.entries(CHAPTER_LABS);
 
   const partCards = book.parts
     .map((pt) => {
@@ -360,19 +600,62 @@ function buildHomePage(book, assetHashes) {
     })
     .join('\n');
 
+  const masteryPartRows = book.parts
+    .map((pt) => {
+      const slugs = pt.chapters.map((n) => `ch${String(n).padStart(2, '0')}`).join(',');
+      const totalQ = pt.chapters.length * 4;
+      return `<div class="mastery-part-row" data-mastery-part="${escapeHtml(pt.id)}" data-part-slugs="${slugs}" data-part-total="${totalQ}">
+        <div class="mastery-part-top">
+          <span class="mastery-part-name"><strong>Part ${pt.num}</strong> · ${escapeHtml(pt.title)}</span>
+          <span class="mastery-part-score" data-part-score>0 / ${totalQ}</span>
+        </div>
+        <div class="mastery-bar-track"><div class="mastery-bar-fill" data-part-bar style="width:0%"></div></div>
+      </div>`;
+    })
+    .join('\n');
+
+  const labCardsHtml = labEntries
+    .map(([slug, lab]) => {
+      const c = chMap.get(slug);
+      const chNum = c ? c.chapNum : '';
+      const tagHtml = lab.tags.map((t) => `<span class="lab-tag">${escapeHtml(t)}</span>`).join('');
+      return `<article class="lab-dir-card">
+        <div class="lab-dir-top">
+          <span class="lab-num-badge">Lab ${String(lab.num).padStart(2, '0')} · ${escapeHtml(lab.part)}</span>
+          <span class="lab-ch-badge">Chapter ${chNum}</span>
+        </div>
+        <h3 class="lab-dir-title">${escapeHtml(lab.title)}</h3>
+        <p class="lab-dir-desc">${escapeHtml(lab.summary)}</p>
+        <div class="lab-tags">${tagHtml}</div>
+        <div class="lab-dir-actions">
+          <a class="lab-colab-btn" href="${colabUrl(lab.file)}" target="_blank" rel="noopener noreferrer">▶ Open in Colab ↗</a>
+          <a class="lab-secondary-btn" href="./assets/notebooks/${encodeURIComponent(lab.file)}" download>↓ .ipynb</a>
+          <a class="lab-secondary-btn" href="./chapters/${slug}.html">Read Ch. ${chNum} →</a>
+        </div>
+      </article>`;
+    })
+    .join('\n');
+
   const tocRows = book.chapters
     .map((c) => {
       const pt = book.parts.find((p) => p.id === c.partId);
       const partLbl = pt ? `Part ${pt.num}` : 'Reference';
       const video = CHAPTER_VIDEOS[c.slug];
+      const lab = CHAPTER_LABS[c.slug];
       const videoLinkHtml = video
         ? `<br><a class="toc-video-link" href="./chapters/${c.slug}.html#chapter-video" title="Watch Chapter ${c.chapNum} video: ${escapeHtml(video.title)}">▶ ${escapeHtml(video.duration)} video</a>`
+        : '';
+      const labLinkHtml = lab
+        ? ` · <a class="toc-lab-link" href="./chapters/${c.slug}.html#chapter-lab" title="Hands-on Python / Colab Lab ${lab.num}">⌘ Lab ${String(lab.num).padStart(2, '0')}</a>`
+        : '';
+      const quizLinkHtml = !c.isAppendix
+        ? ` · <a class="toc-quiz-link" href="./chapters/${c.slug}.html#chapter-quiz" title="Interactive 4-question chapter self-check">✓ 4 MCQs</a>`
         : '';
       return `<tr>
         <td><strong>${escapeHtml(c.label)}</strong></td>
         <td><a class="toc-chapter-link" href="./chapters/${c.slug}.html">${escapeHtml(c.title)}</a></td>
         <td style="white-space:nowrap">${escapeHtml(partLbl)}</td>
-        <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.8rem">${c.readingMinutes} min · ${c.figureCount} fig${videoLinkHtml}</td>
+        <td style="white-space:nowrap;font-family:var(--font-mono);font-size:0.8rem">${c.readingMinutes} min · ${c.figureCount} fig${quizLinkHtml}${videoLinkHtml}${labLinkHtml}</td>
       </tr>`;
     })
     .join('\n');
@@ -381,27 +664,92 @@ function buildHomePage(book, assetHashes) {
   <section class="book-hero-grid" aria-label="Book Cover and Actions">
     <img class="book-hero-cover" src="./assets/${COVER_FILENAME}" alt="Principles of Cybersecurity in the Age of Agentic AI — Book Cover">
     <div>
-      <div class="book-hero-kicker">Graduate Textbook · Revised Edition · December 2026</div>
+      <div class="book-hero-kicker">Graduate Textbook · Revised Edition · January 2027</div>
       <h1 class="book-hero-title">${escapeHtml(book.title)}</h1>
       <p class="book-hero-author">${escapeHtml(book.author)}</p>
-      <p class="book-hero-desc">${escapeHtml(book.subtitle)}. Complete 30-chapter interactive edition featuring 30 chapter video overviews, 69 modern isometric infographics, 14 mathematically exact charts, full-text search, and both one-click full PDF download and custom chapter PDF creation.</p>
+      <p class="book-hero-desc">${escapeHtml(book.subtitle)}. Complete 30-chapter interactive edition featuring 120 graded self-check MCQs, 10 runnable Python/Google Colab security labs, 30 chapter video overviews, 83 zoomable figures, 3 capstone incident-response tabletop exercises, and full &amp; custom PDF exports.</p>
       <div class="hero-actions">
         <a class="btn-primary" href="./chapters/ch01.html">Start Reading Chapter 1 →</a>
+        <a class="btn-ghost-light" href="#labs-directory">⌘ 10 Colab Security Labs</a>
         <a class="btn-ghost-light" href="${YOUTUBE_PLAYLIST_URL}" target="_blank" rel="noopener noreferrer">▶ Video Playlist (30)</a>
-        <a class="btn-ghost-light" href="./assets/${PDF_FILENAME}" download>↓ Download Full Book PDF</a>
-        <a class="btn-ghost-light" href="./pdf-builder.html">⎙ Create Custom PDF</a>
-        <button type="button" class="btn-ghost-light" data-open-search>⌕ Search Book (⌘K)</button>
+        <a class="btn-ghost-light" href="./assets/${PDF_FILENAME}" download>↓ Full Book PDF</a>
+        <a class="btn-ghost-light" href="./pdf-builder.html">⎙ Custom PDF</a>
+        <button type="button" class="btn-ghost-light" data-open-search>⌕ Search (⌘K)</button>
       </div>
     </div>
   </section>
 
   <section class="home-stats-strip" aria-label="Book statistics">
     <div class="stat-tile"><div class="stat-tile-num">30 + App.</div><div class="stat-tile-label">Chapters &amp; Appendices A–D</div></div>
+    <div class="stat-tile"><div class="stat-tile-num">120 MCQs</div><div class="stat-tile-label">Interactive Quizzes &amp; Solutions</div></div>
+    <div class="stat-tile"><div class="stat-tile-num">10 Labs</div><div class="stat-tile-label">Runnable Colab Security Labs</div></div>
     <div class="stat-tile"><div class="stat-tile-num">30 Videos</div><div class="stat-tile-label">Chapter Video Overviews</div></div>
-    <div class="stat-tile"><div class="stat-tile-num">7 Parts</div><div class="stat-tile-label">Foundations to AI Assurance</div></div>
-    <div class="stat-tile"><div class="stat-tile-num">${totalSecs}</div><div class="stat-tile-label">Numbered Sections</div></div>
     <div class="stat-tile"><div class="stat-tile-num">${totalFigs}</div><div class="stat-tile-label">Zoomable Figures</div></div>
-    <div class="stat-tile"><div class="stat-tile-num">${Math.round(totalWords / 1000)}K</div><div class="stat-tile-label">Words of Graduate Text</div></div>
+    <div class="stat-tile"><div class="stat-tile-num">${Math.round(totalWords / 1000)}K</div><div class="stat-tile-label">Words (${totalSecs} Sections)</div></div>
+  </section>
+
+  <section class="home-section" id="course-pack">
+    <div class="home-section-head">
+      <h2 class="home-section-title">Course Study Pack &amp; Printable Reference PDFs</h2>
+    </div>
+    <div class="resource-pack-grid">
+      <a class="resource-pack-card" href="./assets/${CHEAT_SHEET_PDF}" download>
+        <span class="resource-pack-badge">2-Page PDF</span>
+        <strong>Cybersecurity &amp; Agentic AI Cheat Sheet</strong>
+        <span>Quick formulas (PBD, FAIR, Bayes, birthday bound), PQC sizes, OWASP ASI01–10 &amp; MITRE ATLAS controls.</span>
+      </a>
+      <a class="resource-pack-card" href="./assets/${SCHEDULE_PDF}" download>
+        <span class="resource-pack-badge">1-Page Matrix</span>
+        <strong>EMSE 6540 Course Schedule (Spring 2027)</strong>
+        <span>14-week graduate syllabus mapping all 30 chapters, 10 Colab labs, 3 tabletops, and exam domains.</span>
+      </a>
+      <a class="resource-pack-card" href="./assets/${TABLETOP_PDF}" download>
+        <span class="resource-pack-badge">Capstone Pack</span>
+        <strong>3 Incident-Response Tabletop Exercises</strong>
+        <span>Student briefs for MCP Connector Compromise, Poisoned RAG Assistant, and Autonomous AI-API C2 Triage.</span>
+      </a>
+      <a class="resource-pack-card" href="./assets/${LABS_ZIP}" download>
+        <span class="resource-pack-badge">ZIP Bundle</span>
+        <strong>All 10 Python / Colab Security Labs</strong>
+        <span>Download all verified Jupyter notebooks in one archive for offline JupyterLab or Google Colab use.</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="home-section" id="mastery-dashboard" aria-label="Course Mastery and Security+ Readiness Dashboard">
+    <div class="home-section-head">
+      <h2 class="home-section-title">Course Mastery &amp; Security+ / Agentic AI Readiness</h2>
+      <button type="button" class="icon-btn" id="btn-reset-mastery" title="Clear saved quiz scores in this browser">Reset Quiz Progress</button>
+    </div>
+    <div class="mastery-dashboard">
+      <div class="mastery-summary-grid">
+        <div class="mastery-kpi">
+          <div class="mastery-kpi-label">Quiz Mastery</div>
+          <div class="mastery-kpi-value" id="mastery-correct-val">0 / 120</div>
+          <div class="mastery-kpi-sub" id="mastery-pct-sub">0% verified correct</div>
+        </div>
+        <div class="mastery-kpi">
+          <div class="mastery-kpi-label">Questions Attempted</div>
+          <div class="mastery-kpi-value" id="mastery-answered-val">0 / 120</div>
+          <div class="mastery-kpi-sub">Across 30 chapter self-checks</div>
+        </div>
+        <div class="mastery-kpi">
+          <div class="mastery-kpi-label">Chapters Completed</div>
+          <div class="mastery-kpi-value" id="mastery-chapters-val">0 / 30</div>
+          <div class="mastery-kpi-sub"><a href="./chapters/appendix-a.html">View Multi-Framework Crosswalk →</a></div>
+        </div>
+      </div>
+      <div class="mastery-part-grid">${masteryPartRows}</div>
+    </div>
+  </section>
+
+  <section class="home-section" id="labs-directory">
+    <div class="home-section-head">
+      <h2 class="home-section-title">Hands-On Python &amp; Google Colab Security Labs (${labEntries.length})</h2>
+      <a class="icon-btn" href="./assets/${LABS_ZIP}" download>↓ Download All 10 Labs (.zip)</a>
+    </div>
+    <p class="home-section-sub">Zero API keys required — every notebook runs directly in Google Colab or local Python 3 using standard cryptography and scientific packages.</p>
+    <div class="labs-dir-grid">${labCardsHtml}</div>
   </section>
 
   <section class="home-section" id="parts">
@@ -422,7 +770,7 @@ function buildHomePage(book, assetHashes) {
 
   return buildShell({
     title: `${book.title} — Interactive Graduate Reader`,
-    description: `${book.title} by ${book.author} — 30 chapters, 30 chapter video overviews, 83 figures, full PDF download and custom PDF creation.`,
+    description: `${book.title} by ${book.author} — 30 chapters, 120 interactive MCQs, 10 runnable Python/Colab security labs, 30 video overviews, 83 figures, and reference PDFs.`,
     rootPrefix: './',
     bodyAttrs: 'data-chapter="home" data-chapter-title="Book Overview"',
     shellClass: 'is-home',
@@ -468,23 +816,53 @@ function buildChapterVideoCard(ch, video) {
 </section>`;
 }
 
-function buildChapterPage(book, ch, index, assetHashes) {
+function buildChapterLabCard(ch, lab) {
+  if (!lab) return '';
+  const tagHtml = lab.tags.map((t) => `<span class="lab-tag">${escapeHtml(t)}</span>`).join('');
+  return `<section class="chapter-lab-card no-print" id="chapter-lab" aria-labelledby="chapter-lab-title-${ch.slug}">
+  <div class="chapter-lab-top">
+    <div class="chapter-lab-meta">
+      <span class="lab-num-badge">Hands-On Lab ${String(lab.num).padStart(2, '0')} · Python / Colab</span>
+      <h2 class="chapter-lab-title" id="chapter-lab-title-${ch.slug}">${escapeHtml(lab.title)}</h2>
+    </div>
+    <div class="chapter-lab-actions">
+      <a class="lab-colab-btn" href="${colabUrl(lab.file)}" target="_blank" rel="noopener noreferrer">▶ Open in Google Colab ↗</a>
+      <a class="lab-secondary-btn" href="${githubNotebookUrl(lab.file)}" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a class="lab-secondary-btn" href="../assets/notebooks/${encodeURIComponent(lab.file)}" download>↓ .ipynb</a>
+    </div>
+  </div>
+  <p class="chapter-lab-desc">${escapeHtml(lab.summary)}</p>
+  <div class="lab-tags">${tagHtml}</div>
+</section>`;
+}
+
+function buildChapterPage(book, ch, index, assetHashes, answerKeyMap) {
   const prev = index > 0 ? book.chapters[index - 1] : null;
   const next = index < book.chapters.length - 1 ? book.chapters[index + 1] : null;
   const pt = book.parts.find((p) => p.id === ch.partId);
   const kicker = pt ? `Part ${pt.num} · ${pt.title} · ${ch.label}` : ch.label;
   const video = CHAPTER_VIDEOS[ch.slug] || null;
+  const lab = CHAPTER_LABS[ch.slug] || null;
+  const answerKey = !ch.isAppendix ? answerKeyMap.get(ch.chapNum) || null : null;
 
   const tocVideoItem = video
     ? `<li><a class="toc-link toc-link-video" href="#chapter-video">▶ Chapter Video (${escapeHtml(video.duration)})</a></li>\n`
     : '';
+  const tocLabItem = lab
+    ? `<li><a class="toc-link toc-link-lab" href="#chapter-lab">⌘ Colab Lab ${String(lab.num).padStart(2, '0')}</a></li>\n`
+    : '';
+  const tocQuizItem = answerKey
+    ? `\n<li><a class="toc-link toc-link-quiz" href="#chapter-quiz">✓ Interactive Self-Check (4)</a></li>`
+    : '';
 
   const tocLinks =
     tocVideoItem +
+    tocLabItem +
     ch.sections
       .filter((s) => s.level === 2)
       .map((s) => `<li><a class="toc-link" href="#${escapeHtml(s.id)}">${escapeHtml(s.title)}</a></li>`)
-      .join('\n');
+      .join('\n') +
+    tocQuizItem;
 
   const tocHtml = tocLinks
     ? `<aside class="toc-rail" aria-label="On this page">
@@ -493,8 +871,9 @@ function buildChapterPage(book, ch, index, assetHashes) {
       </aside>`
     : '';
 
-  const bodyHtml = renderBlocks(ch.blocks, '../assets/figures/');
+  const bodyHtml = renderChapterBody(ch, answerKey, '../assets/figures/');
   const videoCardHtml = buildChapterVideoCard(ch, video);
+  const labCardHtml = buildChapterLabCard(ch, lab);
   const printVideoHtml = video
     ? `<div class="print-only-video-link"><strong>▶ Chapter ${ch.chapNum} Video (${escapeHtml(video.duration)}):</strong> ${escapeHtml(video.title)} — <a href="${escapeHtml(`https://www.youtube.com/watch?v=${video.id}&list=${YOUTUBE_PLAYLIST_ID}&index=${video.index}`)}">https://youtu.be/${escapeHtml(video.id)}</a></div>`
     : '';
@@ -514,6 +893,8 @@ function buildChapterPage(book, ch, index, assetHashes) {
         <span>${ch.wordCount.toLocaleString()} words</span>
         <span>·</span>
         <span>${ch.figureCount} ${ch.figureCount === 1 ? 'figure' : 'figures'}</span>
+        ${answerKey ? '<span>·</span><span>4 interactive MCQs</span>' : ''}
+        ${lab ? `<span>·</span><span>Lab ${String(lab.num).padStart(2, '0')} included</span>` : ''}
       </div>
       <div class="chapter-actions no-print">
         <button type="button" class="icon-btn" data-complete-toggle>Mark chapter complete</button>
@@ -523,6 +904,7 @@ function buildChapterPage(book, ch, index, assetHashes) {
       </div>
     </header>
     ${videoCardHtml}
+    ${labCardHtml}
     ${printVideoHtml}
     <div class="reader-body">${bodyHtml}</div>
     ${pagerHtml}
@@ -925,17 +1307,42 @@ function buildPrintBookHtml(book) {
 // MAIN BUILD
 // ============================================================================
 const book = JSON.parse(fs.readFileSync(path.join(SRC, 'data', 'book.json'), 'utf8'));
+const answerKeyMap = parseAnswerKeys(book);
 
 fs.rmSync(DIST, { recursive: true, force: true });
 fs.mkdirSync(path.join(DIST, 'chapters'), { recursive: true });
 fs.mkdirSync(path.join(DIST, 'assets'), { recursive: true });
 
-// Copy static assets (cover, figures, pre-built PDF if present)
+// Copy static assets (cover, figures, pre-built PDFs if present)
 copyDirSync(path.join(SRC, 'assets'), path.join(DIST, 'assets'));
 fs.copyFileSync(path.join(SRC, 'styles', 'reader.css'), path.join(DIST, 'assets', 'reader.css'));
 fs.copyFileSync(path.join(SRC, 'client', 'reader.js'), path.join(DIST, 'assets', 'reader.js'));
 
-// Build search index
+// Copy Colab notebooks and bundle downloadable ZIP archive
+let notebookCount = 0;
+if (fs.existsSync(NOTEBOOKS_DIR)) {
+  const ipynbs = fs.readdirSync(NOTEBOOKS_DIR).filter((f) => f.endsWith('.ipynb')).sort();
+  if (ipynbs.length > 0) {
+    const distNbDir = path.join(DIST, 'assets', 'notebooks');
+    fs.mkdirSync(distNbDir, { recursive: true });
+    for (const f of ipynbs) {
+      fs.copyFileSync(path.join(NOTEBOOKS_DIR, f), path.join(distNbDir, f));
+    }
+    const zipPath = path.join(DIST, 'assets', LABS_ZIP);
+    const pyZip = `
+import os, sys, zipfile
+src_dir, zip_path = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(zip_path, 'w', zipfile.ZIP_DEFLATED) as zf:
+    for name in sorted(os.listdir(src_dir)):
+        if name.endswith('.ipynb') or name == 'README.md':
+            zf.write(os.path.join(src_dir, name), arcname=os.path.join('Cybersecurity_Agentic_AI_Labs', name))
+`;
+    execFileSync('python3', ['-c', pyZip, NOTEBOOKS_DIR, zipPath]);
+    notebookCount = ipynbs.length;
+  }
+}
+
+// Build search index (includes prose, code, captions, and table cells)
 const searchIndex = [];
 for (const ch of book.chapters) {
   let curSec = { id: '', title: ch.title };
@@ -961,6 +1368,10 @@ for (const ch of book.chapters) {
       buf.push(b.text || '');
     } else if (b.type === 'figure' && b.caption) {
       buf.push(b.caption);
+    } else if (b.type === 'table' && b.rows?.length) {
+      for (const row of b.rows) {
+        buf.push(row.map((cell) => String(cell).replace(/<[^>]+>/g, ' ')).join(' '));
+      }
     }
   }
   flush();
@@ -981,7 +1392,9 @@ fs.writeFileSync(path.join(DIST, 'print-book.html'), buildPrintBookHtml(book));
 fs.writeFileSync(path.join(DIST, '.nojekyll'), '');
 
 book.chapters.forEach((ch, idx) => {
-  fs.writeFileSync(path.join(DIST, 'chapters', `${ch.slug}.html`), buildChapterPage(book, ch, idx, assetHashes));
+  fs.writeFileSync(path.join(DIST, 'chapters', `${ch.slug}.html`), buildChapterPage(book, ch, idx, assetHashes, answerKeyMap));
 });
 
-console.log(`Built ${book.chapters.length} chapters + index.html + pdf-builder.html + print-book.html (${searchIndex.length} searchable sections).`);
+console.log(
+  `Built ${book.chapters.length} chapters (${answerKeyMap.size} interactive quizzes = ${answerKeyMap.size * 4} MCQs, ${notebookCount} Colab labs bundled) + index.html + pdf-builder.html + print-book.html (${searchIndex.length} searchable sections).`
+);
